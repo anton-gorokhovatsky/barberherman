@@ -1,11 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://barberherman.ru/</loc>
-    <lastmod>2026-07-19</lastmod>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://barberherman.ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://barberherman.ru/en/"/>
   </url>
   <url>
     <loc>https://barberherman.ru/privacy.html</loc>
-    <lastmod>2026-07-19</lastmod>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://barberherman.ru/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://barberherman.ru/en/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://barberherman.ru/en/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://barberherman.ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://barberherman.ru/en/"/>
+  </url>
+  <url>
+    <loc>https://barberherman.ru/en/privacy.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://barberherman.ru/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://barberherman.ru/en/privacy.html"/>
   </url>
 </urlset>

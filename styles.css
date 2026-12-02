@@ -1152,15 +1152,19 @@ html[data-track-phase="end"] .music-panel__track-title-text {
   align-items: center;
   padding: 12px var(--document-inline);
   border-left: var(--tool-rule);
-  font: 540 min(var(--type-ui), 5.8vw)/1.1 var(--font);
+  font: 540 var(--type-ui)/1.1 var(--font);
   letter-spacing: -.012em;
   text-decoration: none;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .privacy-document__body {
   container-type: inline-size;
   padding: var(--document-inline);
+}
+
+.privacy-document__host {
+  white-space: nowrap;
 }
 
 .privacy-document h1,
@@ -1176,6 +1180,7 @@ html[data-track-phase="end"] .music-panel__track-title-text {
   font: 700 max(24px, min(var(--type-h1), 8.8cqi))/.94 var(--font);
   letter-spacing: -.055em;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .privacy-document h2 {
@@ -1185,6 +1190,7 @@ html[data-track-phase="end"] .music-panel__track-title-text {
   letter-spacing: .055em;
   text-wrap: balance;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .privacy-document p,
@@ -1194,6 +1200,7 @@ html[data-track-phase="end"] .music-panel__track-title-text {
   letter-spacing: -.015em;
   hanging-punctuation: first allow-end last;
   text-wrap: pretty;
+  overflow-wrap: anywhere;
 }
 
 .privacy-document p a {
@@ -1308,6 +1315,7 @@ html[data-track-phase="end"] .music-panel__track-title-text {
 }
 
 .multitool {
+  --service-controls: 4;
   --primary-floor: 96px;
   --brand-optical-shift: clamp(4px, calc(2.86px + .202vw), 5px);
   --booking-optical-shift: 0px;
@@ -1731,7 +1739,7 @@ html[data-ticker-phase="seam"] .multitool__descriptor-track {
 }
 
 .multitool__editorial-row [data-panel="music"] {
-  --editorial-image: url("assets/music-vol-4-480.jpg?v=20260822-1");
+  --editorial-image: url("assets/music-vol-5-480.jpg?v=20261202-1");
   --editorial-position: center;
 }
 
@@ -2496,7 +2504,7 @@ html[data-theme="dark"] .logo-uomo img {
 }
 
 .multitool__footer {
-  --service-rail: calc(var(--utility-floor) * 3);
+  --service-rail: calc(var(--utility-floor) * var(--service-controls));
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--service-rail);
   border-top: 0;
@@ -2589,9 +2597,46 @@ html[data-theme="dark"] .logo-uomo img {
   grid-column: 2;
   grid-row: 2;
   min-height: var(--utility-floor);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--service-controls), minmax(44px, 1fr));
   justify-self: stretch;
   border-top: var(--tool-rule);
+  border-left: var(--tool-rule);
+}
+
+.locale-switch {
+  display: grid;
+  min-width: 44px;
+  min-height: var(--utility-floor, 44px);
+  place-items: center;
+  padding: 8px;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: 600 var(--type-caption)/1 var(--font);
+  text-decoration: none;
+  transition: background-color var(--motion-fast) linear;
+}
+
+.locale-switch:hover {
+  background: var(--tool-hover);
+}
+
+.multitool__service > .locale-switch + button {
+  border-left: var(--tool-rule);
+}
+
+.privacy-document__actions {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+}
+
+.privacy-document__actions .privacy-document__back {
+  flex: 1;
+  min-width: 0;
+}
+
+.privacy-document__actions .locale-switch {
   border-left: var(--tool-rule);
 }
 
@@ -2886,6 +2931,7 @@ html[data-theme="dark"] .theme-toggle__icon--light {
   }
 
   .multitool {
+    --service-controls: 5;
     order: 1;
     width: min(100%, 680px);
     max-height: none;
@@ -2953,7 +2999,7 @@ html[data-theme="dark"] .theme-toggle__icon--light {
 
   .multitool__service {
     width: 100%;
-    grid-template-columns: repeat(4, 70px);
+    grid-template-columns: repeat(var(--service-controls), minmax(44px, 70px));
     justify-content: end;
   }
 
@@ -3093,7 +3139,7 @@ html[data-theme="dark"] .theme-toggle__icon--light {
     grid-column: 1 / -1;
     grid-row: 4;
     min-height: 44px;
-    grid-template-columns: repeat(4, minmax(44px, 1fr));
+    grid-template-columns: repeat(var(--service-controls), minmax(44px, 1fr));
     grid-template-rows: 44px;
     justify-content: stretch;
     border-left: 0;
@@ -3162,6 +3208,15 @@ html[data-theme="dark"] .theme-toggle__icon--light {
 
   .privacy-document__header {
     min-height: 64px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .privacy-document__actions {
+    border-top: var(--tool-rule);
+  }
+
+  .privacy-document__actions .privacy-document__back {
+    border-left: 0;
   }
 
   .privacy-document__brand {
@@ -3262,7 +3317,7 @@ html[data-theme="dark"] .theme-toggle__icon--light {
   .privacy-document p,
   .privacy-document li {
     font-size: var(--type-body);
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
   }
 
   .privacy-document__updated {
@@ -3538,7 +3593,7 @@ html[data-theme="dark"] .theme-toggle__icon--light {
     width: 100%;
     grid-column: 1 / -1;
     min-height: 44px;
-    grid-template-columns: repeat(4, minmax(44px, 1fr));
+    grid-template-columns: repeat(var(--service-controls), minmax(44px, 1fr));
     grid-template-rows: 44px;
     justify-content: stretch;
     border-left: 0;

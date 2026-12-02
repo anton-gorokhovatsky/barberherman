@@ -1136,7 +1136,7 @@ test('wide desktop music summary shares the square cover bottom axis', async ({ 
 test('every playlist cover stays square at 200% text and blocks menu click-through', async ({ page }) => {
   await openReady(page, `/?${baseQuery}&qa-text=200&qa-section=music`);
   const covers = page.locator('[data-playlist-cover]');
-  await expect(covers).toHaveCount(4);
+  await expect(covers).toHaveCount(5);
 
   const menuState = () => page.locator('.multitool [data-panel]').evaluateAll((buttons) => (
     buttons.map((button) => [button.dataset.panel, button.getAttribute('aria-pressed')])
@@ -1530,11 +1530,11 @@ test('main and editorial entries keep their intentional affordances and one mobi
     };
   });
 
-  expect(scrollAudit.tracksOverflowY).toEqual(['visible', 'visible', 'visible', 'visible']);
-  expect(scrollAudit.tracksMaxHeight).toEqual(['none', 'none', 'none', 'none']);
+  expect(scrollAudit.tracksOverflowY.every(value => value === 'visible')).toBe(true);
+  expect(scrollAudit.tracksMaxHeight.every(value => value === 'none')).toBe(true);
   expect(scrollAudit.tracksClientHeights).toEqual(scrollAudit.tracksScrollHeights);
-  expect(scrollAudit.trackTabIndices).toEqual([-1, -1, -1, -1]);
-  expect(scrollAudit.trackCount).toBe(55);
+  expect(scrollAudit.trackTabIndices.every(value => value === -1)).toBe(true);
+  expect(scrollAudit.trackCount).toBe(74);
   expect(scrollAudit.horizontalOverflow).toBeLessThanOrEqual(0);
 
   if (isMobile) {
@@ -1560,7 +1560,7 @@ test('closed panels hydrate only the images required by the section being opened
   expect(initial.logos).toHaveLength(16);
   expect(initial.logos.every((source) => source === null)).toBe(true);
   expect(initial.gallery).toEqual([null, null]);
-  expect(initial.music).toEqual([null, null, null, null]);
+  expect(initial.music).toEqual([null, null, null, null, null]);
 
   await page.getByRole('button', { name: 'Медиа', exact: true }).click();
   await expect(page.locator('#media-panel .logo img').first()).toHaveAttribute('src', /assets\/logos-transparent\//);
@@ -1576,20 +1576,20 @@ test('closed panels hydrate only the images required by the section being opened
 
   await page.getByRole('button', { name: 'Музыка', exact: true }).click();
   const musicImages = page.locator('[data-playlist-cover] img');
-  await expect(musicImages.first()).toHaveAttribute('src', /assets\/music-vol-4-960\.jpg/);
-  await expect(musicImages.first()).toHaveAttribute('srcset', /music-vol-4-480\.jpg.+480w.+music-vol-4-960\.jpg.+960w/);
+  await expect(musicImages.first()).toHaveAttribute('src', /assets\/music-vol-5-720\.jpg/);
+  await expect(musicImages.first()).toHaveAttribute('srcset', /music-vol-5-480\.jpg.+480w.+music-vol-5-720\.jpg.+720w/);
   expect(await musicImages.evaluateAll((images) => images.every((image) => Boolean(image.getAttribute('src'))))).toBe(true);
 });
 
 test('music preview keeps the previous covered release when the latest cover fails', async ({ page }) => {
-  await page.route('**/assets/music-vol-4-480.jpg*', (route) => route.abort('failed'));
+  await page.route('**/assets/music-vol-5-480.jpg*', (route) => route.abort('failed'));
   await openReady(page);
 
   const musicButton = page.locator('[data-panel="music"]');
-  await expect(musicButton).toHaveAttribute('data-featured-playlist', 'vol-3');
+  await expect(musicButton).toHaveAttribute('data-featured-playlist', 'vol-4');
   await expect.poll(() => musicButton.evaluate((button) => (
     getComputedStyle(button, '::before').backgroundImage
-  ))).toContain('music-vol-3-480.jpg');
+  ))).toContain('music-vol-4-480.jpg');
 });
 
 test('Vol. 4 artwork keeps the supplied portrait focus and a clean fallback', async ({ page }) => {

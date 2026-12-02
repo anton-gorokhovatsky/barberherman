@@ -9,6 +9,9 @@
   <meta id="theme-color" name="theme-color" content="#f7f7f5">
   <title>Конфиденциальность | HERMAN &amp; CO</title>
   <link rel="canonical" href="https://barberherman.ru/privacy.html">
+  <link rel="alternate" hreflang="ru" href="https://barberherman.ru/privacy.html">
+  <link rel="alternate" hreflang="en" href="https://barberherman.ru/en/privacy.html">
+  <link rel="alternate" hreflang="x-default" href="https://barberherman.ru/privacy.html">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="preload" href="assets/type/golos-text/GolosText-Cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/type/golos-text/GolosText-Latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -43,7 +46,8 @@
       document.getElementById('theme-color').content = theme === 'dark' ? '#09090b' : '#f7f7f5';
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261024-profile-wrap">
+  <link rel="stylesheet" href="styles.css?v=20261202-en-vol5">
+  <script type="module" src="/assets/locale.mjs?v=20261202-en-vol5"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">К основному содержанию</a>
@@ -53,13 +57,16 @@
     <article class="privacy-document glass-surface glass-surface--expanded">
       <header class="privacy-document__header">
         <span class="privacy-document__brand" aria-label="Herman and Co"><span class="privacy-document__brand-word">Herman&nbsp;&amp;Co</span></span>
-        <a class="privacy-document__back" href="index.html">На главную</a>
+        <div class="privacy-document__actions">
+          <a class="privacy-document__back" href="index.html">На главную</a>
+          <a class="locale-switch" data-locale-switch href="/en/privacy.html" hreflang="en" lang="en" aria-label="Read this site in English">EN</a>
+        </div>
       </header>
 
       <div class="privacy-document__body">
         <h1>Конфиденциальность</h1>
         <p class="privacy-document__updated">Техническое уведомление · обновлено 19 июля 2026 года</p>
-        <p>Это уведомление описывает, какие технические данные использует сайт <strong>barberherman.ru</strong>. Ответственный за сайт&nbsp;— Герман Винокуров; связаться можно по&nbsp;почте <a href="mailto:info@barberherman.ru">info@barberherman.ru</a>.</p>
+        <p>Это уведомление описывает, какие технические данные использует сайт <span class="privacy-document__host"><strong>barberherman.ru</strong>.</span> Ответственный за сайт&nbsp;— Герман Винокуров; связаться можно по&nbsp;почте <a href="mailto:info@barberherman.ru">info@barberherman.ru</a>.</p>
 
         <h2>Необходимая работа сайта</h2>
         <p>В браузере сохраняются выбранная тема, режим движения, вид логотипов и&nbsp;решение о&nbsp;статистике. Эти настройки нужны только для сохранения вашего интерфейса и&nbsp;не&nbsp;используются для рекламы.</p>

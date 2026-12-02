@@ -36,7 +36,7 @@ test('every panel and playlist can be reached directly and unknown anchors are s
   }
   await ready(page, '#music-panel');
   await expect(page.locator('#music-panel')).toBeVisible();
-  for (const playlist of ['vol-4', 'vol-3', 'vol-2', 'august-2026']) {
+  for (const playlist of ['vol-5', 'vol-4', 'vol-3', 'vol-2', 'august-2026']) {
     await ready(page, `#music/${playlist}`);
     await expect(page.locator(`#music-${playlist} h2`)).toBeInViewport();
     await page.reload();

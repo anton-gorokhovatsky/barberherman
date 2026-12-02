@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Technical notice about privacy and analytics on barberherman.ru.">
+  <meta name="robots" content="index,follow">
+  <meta name="color-scheme" content="light dark">
+  <meta id="theme-color" name="theme-color" content="#f7f7f5">
+  <title>Privacy | HERMAN &amp; CO</title>
+  <link rel="canonical" href="https://barberherman.ru/en/privacy.html">
+  <link rel="alternate" hreflang="ru" href="https://barberherman.ru/privacy.html">
+  <link rel="alternate" hreflang="en" href="https://barberherman.ru/en/privacy.html">
+  <link rel="alternate" hreflang="x-default" href="https://barberherman.ru/privacy.html">
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="preload" href="/assets/type/golos-text/GolosText-Cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/type/golos-text/GolosText-Latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const qaTheme = params.get('qa-theme');
+      let theme = 'light';
+      try {
+        const saved = localStorage.getItem('barberherman-theme');
+        theme = qaTheme === 'light' || qaTheme === 'dark'
+          ? qaTheme
+          : saved === 'light' || saved === 'dark'
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      } catch {
+        theme = qaTheme === 'light' || qaTheme === 'dark'
+          ? qaTheme
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = theme;
+      if (['125', '150', '200'].includes(params.get('qa-text'))) {
+        document.documentElement.dataset.qaText = params.get('qa-text');
+      }
+      if (params.get('qa-contrast') === 'more') document.documentElement.dataset.qaContrast = 'more';
+      if (params.get('qa-safe-area') === 'iphone') document.documentElement.dataset.qaSafeArea = 'iphone';
+      document.documentElement.dataset.systemReducedTransparency = String(
+        params.get('qa-system-transparency') === 'reduce'
+          || matchMedia('(prefers-reduced-transparency: reduce)').matches
+      );
+      document.documentElement.style.colorScheme = theme;
+      document.getElementById('theme-color').content = theme === 'dark' ? '#09090b' : '#f7f7f5';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css?v=20261202-en-vol5">
+  <script type="module" src="/assets/locale.mjs?v=20261202-en-vol5"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to main content</a>
+  <div class="stage" aria-hidden="true"><div class="stage-overlay"></div></div>
+
+  <main class="privacy-site" id="content" tabindex="-1">
+    <article class="privacy-document glass-surface glass-surface--expanded">
+      <header class="privacy-document__header">
+        <span class="privacy-document__brand" aria-label="Herman and Co"><span class="privacy-document__brand-word">Herman&nbsp;&amp;Co</span></span>
+        <div class="privacy-document__actions">
+          <a class="privacy-document__back" href="/en/">Home</a>
+          <a class="locale-switch" data-locale-switch href="/privacy.html" hreflang="ru" lang="ru" aria-label="Читать сайт на русском">RU</a>
+        </div>
+      </header>
+
+      <div class="privacy-document__body">
+        <h1>Privacy</h1>
+        <p class="privacy-document__updated">Technical notice · updated 19 July 2026</p>
+        <p>This notice describes the technical data used by <span class="privacy-document__host"><strong>barberherman.ru</strong>.</span> The person responsible for this site is Herman Vinokurov. You can contact him at <a href="mailto:info@barberherman.ru">info@barberherman.ru</a>.</p>
+
+        <h2>Essential site functionality</h2>
+        <p>Your browser stores your theme, motion preference, logo layout and analytics choice. These settings are used only to remember your interface preferences, not for advertising.</p>
+
+        <h2>Visitor counter</h2>
+        <p>To count active visitors accurately, this site uses Firebase anonymous authentication and Realtime Database. Your browser stores a technical identifier and an anonymous session token; the database stores the time of your most recent activity. Your name, phone number and email address are not requested.</p>
+        <p>One browser profile counts as one active connection, even with multiple tabs open. Activity is confirmed approximately every 25 seconds. A connection stops counting as active after 75 seconds, and its stale record is deleted after approximately three minutes. Different devices and browser profiles may be counted separately.</p>
+
+        <h2>Weather</h2>
+        <p>Your browser contacts Open-Meteo to display the weather in Moscow. As with any network request, the service can technically access the connection’s IP address. This site does not request your device’s location.</p>
+
+        <h2>Optional analytics</h2>
+        <p>Yandex Metrica, including Webvisor, loads only after you select “Allow” in the analytics settings. This site has no forms or input fields. If you select “Decline”, the Metrica script does not load. Your choice is stored in your browser until you change it or clear the site’s data.</p>
+        <a class="privacy-document__settings" href="/en/#privacy-settings">Change analytics settings</a>
+
+        <h2>External links</h2>
+        <p>Visits to Yandex Maps, Telegram, Instagram, YClients and the websites of featured publications and partners are governed by those services’ own policies. This site does not receive the contents of your accounts with those services.</p>
+
+        <h2>Deleting local data</h2>
+        <p>You can remove your saved preferences and anonymous session by clearing the site data for barberherman.ru in your browser. The essential technical data will be created again on your next visit.</p>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

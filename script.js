@@ -1,4 +1,5 @@
-import { createPanelNavigation } from './assets/panel-navigation.mjs?v=20260904-1';
+import { createPanelNavigation } from './assets/panel-navigation.mjs?v=20261202-en-vol5';
+import { getLocale, t, syncLocaleLinks } from './assets/locale.mjs?v=20261202-en-vol5';
 
 const root = document.documentElement;
 const themeToggle = document.querySelector('.theme-toggle');
@@ -209,17 +210,17 @@ function syncAnalyticsControls() {
   });
   if (privacySettingsLabel) {
     privacySettingsLabel.textContent = analyticsConsent === 'granted'
-      ? 'Статистика · вкл.'
+      ? t('Статистика · вкл.')
       : analyticsConsent === 'denied'
-        ? 'Статистика · выкл.'
-        : 'Статистика';
+        ? t('Статистика · выкл.')
+        : t('Статистика');
   }
   privacySettingsButtons.forEach((button) => {
     const settingsLabel = analyticsConsent === 'granted'
-      ? 'Настроить статистику: сейчас включена'
+      ? t('Настроить статистику: сейчас включена')
       : analyticsConsent === 'denied'
-        ? 'Настроить статистику: сейчас выключена'
-        : 'Настроить статистику';
+        ? t('Настроить статистику: сейчас выключена')
+        : t('Настроить статистику');
     button.setAttribute('aria-label', settingsLabel);
     button.setAttribute('title', settingsLabel);
   });
@@ -304,7 +305,7 @@ function showMultitoolStatus(message, { duration = 1300 } = {}) {
 
 function applyTheme(theme, { persist = false } = {}) {
   const isDark = theme === 'dark';
-  const title = isDark ? 'Включить светлую тему' : 'Включить тёмную тему';
+  const title = isDark ? t('Включить светлую тему') : t('Включить тёмную тему');
 
   root.dataset.theme = isDark ? 'dark' : 'light';
   root.style.colorScheme = isDark ? 'dark' : 'light';
@@ -346,7 +347,7 @@ function syncLogoImage(image) {
   const logo = image.closest('.logo');
   if (!logo) return;
 
-  logo.dataset.logoLabel = image.alt || 'Логотип';
+  logo.dataset.logoLabel = image.alt || t('Логотип');
   const hasSource = Boolean(image.currentSrc || image.getAttribute('src'));
   logo.dataset.logoError = String(hasSource && image.complete && image.naturalWidth === 0);
 }
@@ -679,10 +680,10 @@ function setMenuOpen(open, { animate = true, force = false, focusToggle = true }
   multitool.classList.toggle('is-open', nextOpen);
   root.dataset.menuOpen = String(nextOpen);
   multitoolMenuToggle.setAttribute('aria-expanded', String(nextOpen));
-  multitoolMenuToggle.setAttribute('aria-label', nextOpen ? 'Свернуть меню' : 'Развернуть меню');
-  multitoolMenuToggle.title = nextOpen ? 'Свернуть меню' : 'Развернуть меню';
+  multitoolMenuToggle.setAttribute('aria-label', nextOpen ? t('Свернуть меню') : t('Развернуть меню'));
+  multitoolMenuToggle.title = nextOpen ? t('Свернуть меню') : t('Развернуть меню');
   if (multitoolMenuLabel) {
-    multitoolMenuLabel.textContent = nextOpen ? 'Свернуть меню' : 'Развернуть меню';
+    multitoolMenuLabel.textContent = nextOpen ? t('Свернуть меню') : t('Развернуть меню');
   }
   placeMenuToggle(nextOpen);
 
@@ -804,7 +805,7 @@ function syncGalleryState(index) {
     );
   });
   if (galleryCount) galleryCount.textContent = visualCount;
-  if (galleryCountA11y) galleryCountA11y.textContent = `Изображение ${galleryIndex + 1} из ${gallerySlides.length}`;
+  if (galleryCountA11y) galleryCountA11y.textContent = t('Изображение {current} из {total}', { current: galleryIndex + 1, total: gallerySlides.length });
   if (galleryPrevious) galleryPrevious.disabled = gallerySlides.length < 2;
   if (galleryNext) galleryNext.disabled = gallerySlides.length < 2;
 }
@@ -1134,8 +1135,9 @@ async function revealPanel(name) {
   const label = button?.querySelector('.multitool__section-label')?.textContent?.trim()
     || title?.textContent?.trim()
     || name;
-  if (moduleStatus) moduleStatus.textContent = `Открыт раздел «${label}»`;
-  showMultitoolStatus(`Открыт раздел «${label}»`, { duration: 1100 });
+  const message = t('Открыт раздел «{name}»', { name: label });
+  if (moduleStatus) moduleStatus.textContent = message;
+  showMultitoolStatus(message, { duration: 1100 });
 
   // A growing flow panel cannot be scrolled into place until the document
   // has its final height; otherwise the browser clamps the scroll too early.
@@ -1244,6 +1246,7 @@ function applyTransparencyPreference() {
 }
 
 function visitorUnit(count) {
+  if (getLocale() === 'en') return ` ${count === 1 ? t('посетитель') : t('посетителей')}`;
   const mod100 = count % 100;
   const mod10 = count % 10;
   if (mod100 >= 11 && mod100 <= 14) return ' посетителей';
@@ -1268,7 +1271,7 @@ function hideStalePresence() {
   presenceLastConfirmedAt = 0;
   root.dataset.presenceAvailable = 'false';
   if (onlineCountLabel) onlineCountLabel.textContent = '—';
-  if (onlineUnitLabel) onlineUnitLabel.textContent = ' посетителей';
+  if (onlineUnitLabel) onlineUnitLabel.textContent = visitorUnit(0);
 }
 
 function normalizePresenceAuth(payload) {
@@ -1488,17 +1491,17 @@ function startPresence() {
 }
 
 function weatherLabel(code) {
-  if (code === 0) return 'ясно';
-  if ([1, 2].includes(code)) return 'малооблачно';
-  if (code === 3) return 'облачно';
-  if ([45, 48].includes(code)) return 'туман';
-  if (code >= 51 && code <= 57) return 'морось';
-  if (code >= 61 && code <= 67) return 'дождь';
-  if (code >= 71 && code <= 77) return 'снег';
-  if (code >= 80 && code <= 82) return 'ливни';
-  if ([85, 86].includes(code)) return 'снегопад';
-  if (code >= 95) return 'гроза';
-  return 'погода';
+  if (code === 0) return t('ясно');
+  if ([1, 2].includes(code)) return t('малооблачно');
+  if (code === 3) return t('облачно');
+  if ([45, 48].includes(code)) return t('туман');
+  if (code >= 51 && code <= 57) return t('морось');
+  if (code >= 61 && code <= 67) return t('дождь');
+  if (code >= 71 && code <= 77) return t('снег');
+  if (code >= 80 && code <= 82) return t('ливни');
+  if ([85, 86].includes(code)) return t('снегопад');
+  if (code >= 95) return t('гроза');
+  return t('погода');
 }
 
 function renderWeather(temperature, code) {
@@ -1509,7 +1512,7 @@ function renderWeather(temperature, code) {
   weatherStatusLabel.textContent = label;
   weatherLink?.setAttribute(
     'aria-label',
-    `Москва: ${roundedTemperature} градусов Цельсия, ${label}. Источник — Open-Meteo`
+    t('Москва: {temperature} градусов Цельсия, {weather}. Источник — Open-Meteo', { temperature: roundedTemperature, weather: label })
   );
 }
 
@@ -1556,7 +1559,7 @@ async function loadWeather() {
       // Weather still renders when storage is unavailable.
     }
   } catch {
-    if (!cached && weatherStatusLabel) weatherStatusLabel.textContent = 'недоступно';
+    if (!cached && weatherStatusLabel) weatherStatusLabel.textContent = t('недоступно');
   }
 }
 
@@ -1687,10 +1690,10 @@ function applyMotionPreference({ persist = false } = {}) {
   const isReduced = prefersReducedMotion();
   const isSystemReduced = reduceMotionQuery.matches;
   const title = isSystemReduced
-    ? 'Движение уменьшено в настройках системы'
+    ? t('Движение уменьшено в настройках системы')
     : isReduced
-      ? 'Включить движение'
-      : 'Уменьшить движение';
+      ? t('Включить движение')
+      : t('Уменьшить движение');
 
   root.dataset.reduceMotion = String(isReduced);
   motionToggle?.setAttribute('aria-pressed', String(isReduced));
@@ -2025,7 +2028,7 @@ function resetMultitoolPosition({ announce = false } = {}) {
   if (!multitool) return;
 
   setMultitoolOffset(0, 0);
-  if (announce) showMultitoolStatus('Меню возвращено в центр');
+  if (announce) showMultitoolStatus(t('Меню возвращено в центр'));
 }
 
 function clampCurrentMultitoolPosition() {
@@ -2131,7 +2134,7 @@ function enableMultitoolDragging() {
       suppressNextClick = true;
       window.setTimeout(() => { suppressNextClick = false; }, 0);
       if (document.activeElement === multitoolDragHandle) multitoolDragHandle.blur();
-      showMultitoolStatus('Меню перемещено · двойной клик — вернуть в центр', { duration: 2600 });
+      showMultitoolStatus(t('Меню перемещено · двойной клик — вернуть в центр'), { duration: 2600 });
     }
   };
 
@@ -2169,7 +2172,7 @@ function enableMultitoolDragging() {
     setMultitoolOffset(offset.x + direction[0] * step, offset.y + direction[1] * step);
     panelLayer += 1;
     multitool.style.zIndex = String(panelLayer);
-    showMultitoolStatus('Положение меню изменено · Home — вернуть в центр');
+    showMultitoolStatus(t('Положение меню изменено · Home — вернуть в центр'));
     event.preventDefault();
   });
 }
@@ -2211,6 +2214,7 @@ const panelNavigation = createPanelNavigation({
   ),
   restore: restorePanelNavigation,
   open: openPanelAddress,
+  onAddressChange: syncLocaleLinks,
 });
 
 if (visualQAFocus === 'skip') {
@@ -2240,18 +2244,18 @@ if (queryParams.get('qa-icons') !== 'static') {
 themeToggle?.addEventListener('click', () => {
   const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
   applyTheme(nextTheme, { persist: true });
-  showMultitoolStatus(nextTheme === 'dark' ? 'Тёмная тема включена' : 'Светлая тема включена');
+  showMultitoolStatus(nextTheme === 'dark' ? t('Тёмная тема включена') : t('Светлая тема включена'));
 });
 
 motionToggle?.addEventListener('click', () => {
   if (reduceMotionQuery.matches) {
-    showMultitoolStatus('Движение уменьшено в настройках системы');
+    showMultitoolStatus(t('Движение уменьшено в настройках системы'));
     return;
   }
 
   hasSavedReducedMotion = !hasSavedReducedMotion;
   applyMotionPreference({ persist: true });
-  showMultitoolStatus(hasSavedReducedMotion ? 'Движение уменьшено' : 'Движение включено');
+  showMultitoolStatus(hasSavedReducedMotion ? t('Движение уменьшено') : t('Движение включено'));
 });
 
 multitoolMenuToggle?.addEventListener('click', () => {
@@ -2307,7 +2311,7 @@ analyticsChoiceButtons.forEach((button) => {
   button.addEventListener('click', () => {
     const choice = normalizeAnalyticsConsent(button.dataset.analyticsChoice);
     applyAnalyticsConsent(choice, { persist: true, dismiss: true });
-    showMultitoolStatus(choice === 'granted' ? 'Статистика включена' : 'Статистика выключена');
+    showMultitoolStatus(choice === 'granted' ? t('Статистика включена') : t('Статистика выключена'));
   });
 });
 
@@ -2317,8 +2321,8 @@ logoViewButtons.forEach((button) => {
     const panel = button.closest('[data-catalog]');
     prepareLogoImages(panel || document);
     if (moduleStatus) {
-      const labels = { list: 'списком', grid: 'сеткой', poster: 'крупными карточками' };
-      moduleStatus.textContent = `Логотипы показаны ${labels[button.dataset.logoView]}`;
+      const labels = { list: t('Логотипы показаны списком'), grid: t('Логотипы показаны сеткой'), poster: t('Логотипы показаны крупными карточками') };
+      moduleStatus.textContent = labels[button.dataset.logoView];
     }
     if (mobileQuery.matches && panel) {
       requestAnimationFrame(() => panel.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }));

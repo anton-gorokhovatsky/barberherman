@@ -6,7 +6,7 @@ const routes = {
 };
 const aliases = { practice: 'practice', gallery: 'gallery' };
 const slugs = Object.fromEntries(Object.entries(routes).map(([slug, name]) => [name, slug]));
-const playlists = new Set(['vol-4', 'vol-3', 'vol-2', 'august-2026']);
+const playlists = new Set(['vol-5', 'vol-4', 'vol-3', 'vol-2', 'august-2026']);
 const stateKey = 'barberhermanPanels';
 
 export function parsePanelAddress(hash) {
@@ -27,7 +27,7 @@ export function panelAddress({ active, playlist = null }) {
   return `#${slugs[active]}${active === 'music' && playlists.has(playlist) ? `/${playlist}` : ''}`;
 }
 
-export function createPanelNavigation({ readPanels, restore, open }) {
+export function createPanelNavigation({ readPanels, restore, open, onAddressChange = () => {} }) {
   let current = { panels: [], active: null, playlist: null };
   let lastHash = window.location.hash;
 
@@ -55,6 +55,7 @@ export function createPanelNavigation({ readPanels, restore, open }) {
     const state = { ...window.history.state, [stateKey]: current };
     window.history[replace ? 'replaceState' : 'pushState'](state, '', url);
     lastHash = window.location.hash;
+    onAddressChange();
   }
 
   function restoreAddress({ initial = false } = {}) {
