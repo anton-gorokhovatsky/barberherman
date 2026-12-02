@@ -309,7 +309,7 @@ test('profile keeps enlarged Russian word fragments readable at a narrow measure
 test('real 200% base text grows and matches QA layout without special selectors', async ({ page }) => {
   await ready(page, '#profile');
   const measure = () => page.evaluate(() => {
-    const selectors = ['#profile-panel h2', '#profile-panel .text-block__lead', '#profile-panel p:not(.text-block__lead)', '.site-legal', '[data-panel="profile"] .multitool__section-label'];
+    const selectors = ['#profile-panel h2', '#profile-panel .text-block__lead', '#profile-panel p:not(.text-block__lead)', '.site-legal', '.multitool__credit', '[data-panel="profile"] .multitool__section-label'];
     return {
       fonts: selectors.map((selector) => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize)),
       columns: getComputedStyle(document.querySelector('.multitool__editorial-row')).gridTemplateColumns,

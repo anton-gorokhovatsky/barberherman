@@ -1,5 +1,5 @@
-import { createPanelNavigation } from './assets/panel-navigation.mjs?v=20261202-en-vol5';
-import { getLocale, t, syncLocaleLinks } from './assets/locale.mjs?v=20261202-en-vol5';
+import { createPanelNavigation } from './assets/panel-navigation.mjs?v=20261202-service2';
+import { getLocale, t, syncLocaleLinks } from './assets/locale.mjs?v=20261202-service2';
 
 const root = document.documentElement;
 const themeToggle = document.querySelector('.theme-toggle');

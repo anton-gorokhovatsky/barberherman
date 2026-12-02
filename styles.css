@@ -1123,19 +1123,21 @@ html[data-track-phase="end"] .music-panel__track-title-text {
 }
 
 .privacy-document__header {
-  display: grid;
+  display: flex;
   min-height: 72px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 16px;
+  padding: 3px var(--document-inline);
   border-bottom: var(--tool-rule);
 }
 
 .privacy-document__brand {
   display: flex;
   min-width: 0;
+  min-height: 44px;
   align-items: center;
-  padding: 14px var(--document-inline);
-  text-decoration: none;
 }
 
 .privacy-document__brand-word {
@@ -1146,16 +1148,29 @@ html[data-track-phase="end"] .music-panel__track-title-text {
   transform: translateY(4px);
 }
 
-.privacy-document__back {
+.privacy-document__actions {
   display: flex;
-  min-height: 54px;
+  min-width: 0;
+  max-width: 100%;
   align-items: center;
-  padding: 12px var(--document-inline);
-  border-left: var(--tool-rule);
-  font: 540 var(--type-ui)/1.1 var(--font);
-  letter-spacing: -.012em;
-  text-decoration: none;
-  white-space: normal;
+  flex-wrap: wrap;
+  column-gap: 14px;
+}
+
+.privacy-document__actions :is(.privacy-document__back, .locale-switch) {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 0;
+  font: 540 var(--type-ui)/1.15 var(--font);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .21em;
 }
 
 .privacy-document__body {
@@ -2504,6 +2519,7 @@ html[data-theme="dark"] .logo-uomo img {
 }
 
 .multitool__footer {
+  --utility-floor: 48px;
   --service-rail: calc(var(--utility-floor) * var(--service-controls));
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--service-rail);
@@ -2512,26 +2528,39 @@ html[data-theme="dark"] .logo-uomo img {
 }
 
 .multitool__legal-copy {
-  grid-column: 1;
+  grid-column: 1 / -1;
   grid-row: 1;
-  max-width: none;
+  max-inline-size: 88ch;
   margin: 0;
   padding: 10px var(--floor-inline) 11px;
   color: color-mix(in srgb, var(--tool-ink), transparent 38%);
   font-size: var(--type-legal) !important;
 }
 
-.multitool__privacy-link {
+.multitool__footer-links {
   display: flex;
-  grid-column: 2;
-  grid-row: 1;
+  grid-column: 1;
+  grid-row: 2;
   min-width: 0;
-  min-height: 44px;
+  flex-wrap: wrap;
+  align-items: stretch;
+  column-gap: 22px;
+  padding-inline: var(--floor-inline);
+  border-top: var(--tool-rule);
+}
+
+.multitool__footer-links a {
+  display: flex;
+  min-width: 44px;
+  min-height: var(--utility-floor);
+  max-width: 100%;
   align-items: center;
-  padding: 10px var(--floor-inline);
-  border-left: var(--tool-rule);
-  font: 500 var(--type-legal)/1.15 var(--font);
+  padding-block: 8px;
+  font: 500 var(--type-caption)/1.22 var(--font);
   overflow-wrap: anywhere;
+}
+
+.multitool__privacy-link {
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
@@ -2543,43 +2572,21 @@ html[data-theme="dark"] .logo-uomo img {
   transform: translateX(-.72em);
 }
 
-.multitool__meta {
-  display: grid;
-  grid-column: 1;
-  grid-row: 2;
-  grid-template-columns: minmax(0, 1fr);
-  border-top: var(--tool-rule);
-  container-type: inline-size;
-}
-
 .multitool__credit {
-  display: flex;
-  min-width: 0;
-  min-height: var(--utility-floor);
-  align-items: center;
-  justify-content: space-between;
-  gap: 7px;
-  padding: 12px var(--floor-inline);
-  border-left: 0;
-  font: 600 max(12px, min(var(--type-caption), 3.25cqi))/1.15 var(--font);
-  text-align: left;
   text-decoration: none;
 }
 
-.multitool__credit > span:first-child {
-  padding: 0;
-}
-
 .multitool__credit-arrow {
-  display: grid;
-  min-width: 20px;
-  min-height: 20px;
+  display: inline-grid;
+  width: 16px;
+  aspect-ratio: 1;
   place-items: center;
+  vertical-align: -.2em;
 }
 
 .multitool__credit-arrow svg {
-  width: 20px;
-  height: 20px;
+  width: 100%;
+  height: 100%;
   fill: none;
   stroke: currentColor;
   stroke-linecap: square;
@@ -2621,22 +2628,11 @@ html[data-theme="dark"] .logo-uomo img {
   background: var(--tool-hover);
 }
 
+.multitool__service .locale-switch {
+  padding-inline: 4px;
+}
+
 .multitool__service > .locale-switch + button {
-  border-left: var(--tool-rule);
-}
-
-.privacy-document__actions {
-  display: flex;
-  min-width: 0;
-  align-items: stretch;
-}
-
-.privacy-document__actions .privacy-document__back {
-  flex: 1;
-  min-width: 0;
-}
-
-.privacy-document__actions .locale-switch {
   border-left: var(--tool-rule);
 }
 
@@ -3103,44 +3099,17 @@ html[data-theme="dark"] .theme-toggle__icon--light {
 @media (max-width: 900px) {
   .multitool__footer {
     --utility-floor: 44px;
-    grid-template-columns: var(--split-grid);
-  }
-
-  .multitool__legal-copy {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-
-  .multitool__privacy-link {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    min-height: 44px;
-    padding-block: 8px;
-    border-top: var(--tool-rule);
-    border-left: 0;
-  }
-
-  .multitool__meta {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    min-height: 44px;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 44px;
-    border-left: 0;
   }
 
-  .multitool__credit {
-    min-height: 44px;
-    border-left: 0;
+  .multitool__footer-links {
+    column-gap: 16px;
   }
 
   .multitool__service {
-    width: 100%;
     grid-column: 1 / -1;
-    grid-row: 4;
-    min-height: 44px;
+    grid-row: 3;
     grid-template-columns: repeat(var(--service-controls), minmax(44px, 1fr));
-    grid-template-rows: 44px;
     justify-content: stretch;
     border-left: 0;
   }
@@ -3208,27 +3177,14 @@ html[data-theme="dark"] .theme-toggle__icon--light {
 
   .privacy-document__header {
     min-height: 64px;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .privacy-document__actions {
-    border-top: var(--tool-rule);
-  }
-
-  .privacy-document__actions .privacy-document__back {
-    border-left: 0;
-  }
-
-  .privacy-document__brand {
-    padding-inline: var(--document-inline);
   }
 
   .privacy-document__brand-word {
     font-size: min(1.75rem, 8vw);
   }
 
-  .privacy-document__back {
-    padding-inline: var(--document-inline);
+  .privacy-document__actions :is(.privacy-document__back, .locale-switch) {
+    font-size: var(--type-caption);
   }
 
   .multitool {
@@ -3326,21 +3282,6 @@ html[data-theme="dark"] .theme-toggle__icon--light {
 
   .privacy-document__settings {
     font: 640 var(--type-ui)/1.25 var(--font);
-  }
-
-  .multitool__meta {
-    grid-column: 1 / -1;
-    min-height: 44px;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 44px;
-  }
-
-  .multitool__service {
-    grid-column: 1 / -1;
-  }
-
-  .multitool__footer {
-    grid-template-columns: var(--split-grid);
   }
 
   /* Text follows the reader's base size; narrow measures reflow, not shrink. */
@@ -3561,42 +3502,6 @@ html[data-theme="dark"] .theme-toggle__icon--light {
 
   .gallery-stage__count {
     font-size: var(--type-caption);
-  }
-
-  .multitool__credit {
-    display: flex;
-    min-height: 44px;
-    gap: 4px;
-    padding: 6px 8px 6px var(--floor-inline);
-    border-left: 0;
-    font-size: max(10px, min(.8125rem, 3.6cqi));
-    line-height: 1.05;
-  }
-
-  .multitool__credit > span:first-child {
-    min-width: 0;
-    padding-inline: 0;
-  }
-
-  .multitool__credit-arrow {
-    min-width: 18px;
-    min-height: 18px;
-    border-left: 0;
-  }
-
-  .multitool__credit-arrow svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .multitool__service {
-    width: 100%;
-    grid-column: 1 / -1;
-    min-height: 44px;
-    grid-template-columns: repeat(var(--service-controls), minmax(44px, 1fr));
-    grid-template-rows: 44px;
-    justify-content: stretch;
-    border-left: 0;
   }
 
   .multitool__menu-toggle,

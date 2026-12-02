@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import english from '../assets/locales/en.mjs';
-import { normalizeMessage, pageRoutes } from '../assets/locale.mjs';
+import { normalizeMessage, pageRoutes, russianLocaleSwitch } from '../assets/locale.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const namedEntities = { amp:'&', quot:'"', apos:"'", lt:'<', gt:'>', nbsp:'\u00a0', shy:'\u00ad', ndash:'–', mdash:'—', copy:'©' };
@@ -72,10 +72,13 @@ export function buildEnglish(source, page) {
   result = result.replace(/(<link rel="alternate" hreflang="ru" href=")[^"]+/, `$1https://barberherman.ru${pageRoutes[page].ru}`)
     .replace(/(<link rel="alternate" hreflang="x-default" href=")[^"]+/, `$1https://barberherman.ru${pageRoutes[page].ru}`);
   result = result.replace(/(<a\b[^>]*\bdata-locale-switch\b[^>]*>)[\s\S]*?<\/a>/, (whole, start) => {
+    const format = start.match(/\bdata-locale-switch="([^"]*)"/)?.[1];
+    const { text, ariaLabel } = russianLocaleSwitch(format);
     start = start.replace(/href="[^"]*"/, `href="${pageRoutes[page].ru}"`)
       .replace(/hreflang="en"/, 'hreflang="ru"').replace(/lang="en"/, 'lang="ru"')
-      .replace(/aria-label="[^"]*"/, 'aria-label="Читать сайт на русском"');
-    return `${start}RU</a>`;
+      .replace(/\saria-label="[^"]*"/, '');
+    if (ariaLabel) start = start.replace(/>$/, ` aria-label="${escape(ariaLabel)}">`);
+    return `${start}${escape(text)}</a>`;
   });
   return result;
 }

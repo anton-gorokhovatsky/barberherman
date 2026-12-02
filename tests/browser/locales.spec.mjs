@@ -146,8 +146,24 @@ test('both locales keep secondary pages and their language links inside a 320 px
     expect(geometry.outside, `${prefix}/${file}`).toEqual([]);
     expect(geometry.scroll).toBe(geometry.viewport);
     const link=page.locator('[data-locale-switch]');
+    const languageName = prefix ? 'Русский' : 'English';
+    await expect(link).toHaveText(languageName);
+    await expect(link).toHaveAccessibleName(languageName);
     await link.scrollIntoViewIfNeeded();
-    expect((await link.boundingBox()).width).toBeGreaterThanOrEqual(44);
+    const target = await link.boundingBox();
+    expect(target.width).toBeGreaterThanOrEqual(44);
+    expect(target.height).toBeGreaterThanOrEqual(44);
+    if (file === 'privacy.html') {
+      const back = await page.locator('.privacy-document__back').boundingBox();
+      expect(Math.abs(back.y - target.y)).toBeLessThanOrEqual(1);
+    } else {
+      await expect(page.locator('.privacy-document__header').getByRole('link')).toHaveCount(1);
+      const home = page.locator(`a[href="${prefix ? '/en/' : '/'}"]`);
+      await expect(home).toHaveCount(1);
+      const homeTarget = await home.boundingBox();
+      expect(homeTarget.width).toBeGreaterThanOrEqual(44);
+      expect(homeTarget.height).toBeGreaterThanOrEqual(44);
+    }
     await link.click();
     await expect(page.locator('html')).toHaveAttribute('lang',prefix?'ru':'en');
     await expect(page.locator('h1')).toHaveText(file==='privacy.html'?(prefix?'Конфиденциальность':'Privacy'):(prefix?'Страница не найдена':'Page not found'));
@@ -164,7 +180,11 @@ test('a missing English address uses the translated 404 and returns to the Engli
   await expect(page.locator('h1')).toHaveText('Page not found');
   await expect(page).toHaveTitle('Page not found — HERMAN & CO');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content','noindex,follow');
-  await page.getByRole('link',{name:'Return to home'}).click();
+  const header = page.locator('.privacy-document__header');
+  await expect(header.getByRole('link')).toHaveCount(1);
+  await expect(header.getByRole('link',{name:'Русский',exact:true})).toHaveAttribute('href','/404.html');
+  await expect(page.locator('a[href="/en/"]')).toHaveCount(1);
+  await page.getByRole('link',{name:'Return to home page',exact:true}).click();
   await expect(page).toHaveURL(/\/en\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang','en');
 });

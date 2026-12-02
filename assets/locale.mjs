@@ -1,4 +1,4 @@
-import english from './locales/en.mjs?v=20261202-en-vol5';
+import english from './locales/en.mjs?v=20261202-service2';
 
 export const pageRoutes = Object.freeze({
   home: { ru: '/', en: '/en/' },
@@ -27,6 +27,11 @@ export function localeDestination(pathname, locale, page = '') {
   const kind = page === '404' || /\/404\.html$/.test(pathname) ? 'notFound'
     : /\/privacy\.html$/.test(pathname) ? 'privacy' : 'home';
   return pageRoutes[kind][locale];
+}
+
+export function russianLocaleSwitch(format) {
+  if (format === 'name') return { text: 'Русский', ariaLabel: null };
+  return { text: 'RU', ariaLabel: 'Читать сайт на русском' };
 }
 
 export function syncLocaleLinks() {
@@ -62,10 +67,12 @@ function localizeNotFound() {
   for (const link of document.querySelectorAll('a[href="/"]')) link.href = '/en/';
   const languageLink = document.querySelector('[data-locale-switch]');
   if (languageLink) {
+    const { text, ariaLabel } = russianLocaleSwitch(languageLink.dataset.localeSwitch);
     languageLink.lang = 'ru';
     languageLink.hreflang = 'ru';
-    languageLink.textContent = 'RU';
-    languageLink.setAttribute('aria-label', 'Читать сайт на русском');
+    languageLink.textContent = text;
+    if (ariaLabel) languageLink.setAttribute('aria-label', ariaLabel);
+    else languageLink.removeAttribute('aria-label');
   }
 }
 

@@ -126,8 +126,7 @@ test('reflow, common axes, focus and accessibility remain intact', async ({ page
       live: rect(document.querySelector('.multitool__live')),
       liveCells: [liveCell('.multitool__presence'), liveCell('.multitool__weather')],
       descriptor: descriptorCenter('.multitool__drawer .multitool__descriptor'),
-      privacy: rect(document.querySelector('.multitool__privacy-link')),
-      credit: rect(document.querySelector('.multitool__meta')),
+      footerLinks: rect(document.querySelector('.multitool__footer-links')),
       service: rect(service),
       serviceButtons: [...service.children].filter(visible).map(rect),
       socialJustification: [...document.querySelectorAll('.multitool__icon-link')]
@@ -202,13 +201,13 @@ test('reflow, common axes, focus and accessibility remain intact', async ({ page
   expect(footer.y - contact.bottom).toBeGreaterThanOrEqual(11.5);
 
   if (audit.innerWidth <= 900) {
-    for (const floor of [audit.privacy, audit.credit, audit.service, main, contact, footer]) {
+    for (const floor of [audit.footerLinks, audit.service, main, contact, footer]) {
       expect(Math.abs(floor.center - audit.innerWidth / 2)).toBeLessThanOrEqual(.5);
     }
     const widths = audit.serviceButtons.map(({ width }) => width);
     expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(.5);
   } else {
-    expect(Math.abs(audit.privacy.x - audit.service.x)).toBeLessThanOrEqual(.5);
+    expect(Math.abs(audit.footerLinks.right - audit.service.x)).toBeLessThanOrEqual(.5);
     expect(audit.socialJustification).toEqual(['flex-start', 'flex-start']);
   }
 
