@@ -2577,17 +2577,21 @@ html[data-theme="dark"] .logo-uomo img {
   transform: translateX(-.72em);
 }
 
+.multitool__credit-tail {
+  display: inline-block;
+  white-space: nowrap;
+  text-decoration-line: inherit;
+  text-decoration-thickness: inherit;
+}
+
 .multitool__credit-arrow {
-  display: inline-grid;
-  width: 16px;
-  aspect-ratio: 1;
-  place-items: center;
-  vertical-align: -.2em;
+  display: inline-block;
 }
 
 .multitool__credit-arrow svg {
-  width: 100%;
-  height: 100%;
+  width: 16px;
+  height: auto;
+  vertical-align: -.2em;
   fill: none;
   stroke: currentColor;
   stroke-linecap: square;

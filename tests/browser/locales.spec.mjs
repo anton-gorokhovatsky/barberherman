@@ -105,6 +105,24 @@ test('enlarged English text keeps the language control, keyboard path and readin
   await language.focus();
   await expect(language).toBeFocused();
   await expect(language).toHaveCSS('outline-style','solid');
+  const credit = page.getByRole('link', { name: 'Design & development', exact: true });
+  const creditFits = await credit.evaluate(link => {
+    const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    while (node && !node.data.includes('development')) node = walker.nextNode();
+    if (!node) return false;
+
+    const start = node.data.indexOf('development');
+    const range = document.createRange();
+    range.setStart(node, start);
+    range.setEnd(node, start + 'development'.length);
+    const word = range.getBoundingClientRect();
+    const arrow = link.querySelector('svg').getBoundingClientRect();
+    const arrowMiddle = arrow.top + arrow.height / 2;
+    return range.getClientRects().length === 1 && arrowMiddle >= word.top && arrowMiddle <= word.bottom
+      && arrow.left >= word.right && arrow.right <= link.getBoundingClientRect().right + 1;
+  });
+  expect(creditFits, 'The external arrow fits beside the last word').toBe(true);
   const controls = await page.locator('.multitool__service > *').evaluateAll(nodes => nodes.filter(el => el.getClientRects().length).map(el => {
     const { left, right, width, height, top } = el.getBoundingClientRect();
     return { left, right, width, height, top };
