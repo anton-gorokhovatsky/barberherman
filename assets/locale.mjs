@@ -1,4 +1,4 @@
-import english from './locales/en.mjs?v=20261202-footer-links';
+import english from './locales/en.mjs?v=20261202-footer-hover-only';
 
 export const pageRoutes = Object.freeze({
   home: { ru: '/', en: '/en/' },
