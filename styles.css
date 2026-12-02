@@ -2558,11 +2558,16 @@ html[data-theme="dark"] .logo-uomo img {
   padding-block: 8px;
   font: 500 var(--type-caption)/1.22 var(--font);
   overflow-wrap: anywhere;
+  text-decoration: none;
 }
 
-.multitool__privacy-link {
+.multitool__footer-link-label {
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
+}
+
+.multitool__privacy-link .multitool__footer-link-label {
+  text-decoration-line: underline;
 }
 
 .multitool__legal-mark {
@@ -2570,10 +2575,6 @@ html[data-theme="dark"] .logo-uomo img {
   width: 0;
   overflow: visible;
   transform: translateX(-.72em);
-}
-
-.multitool__credit {
-  text-decoration: none;
 }
 
 .multitool__credit-arrow {
@@ -2591,11 +2592,6 @@ html[data-theme="dark"] .logo-uomo img {
   stroke: currentColor;
   stroke-linecap: square;
   stroke-width: 1.65;
-  transition: transform var(--motion-fast) var(--ease-out);
-}
-
-.multitool__credit:is(:hover, :focus-visible) .multitool__credit-arrow svg {
-  transform: translate(2px, -2px);
 }
 
 .multitool__service {
@@ -2819,7 +2815,7 @@ html[data-theme="dark"] .theme-toggle__icon--light {
     touch-action: none;
   }
 
-  .multitool a:hover,
+  .multitool a:where(:not(.multitool__footer-links a)):hover,
   .multitool button:where(:not(.multitool__brand)):hover,
   .catalog-panel a:hover,
   .gallery-stage button:hover,
@@ -2827,6 +2823,11 @@ html[data-theme="dark"] .theme-toggle__icon--light {
   .privacy-document__back:hover,
   .privacy-document__settings:hover {
     background: var(--tool-hover);
+  }
+
+  .multitool__footer-links a:hover .multitool__footer-link-label {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1.5px;
   }
 
   .multitool__editorial-row button:hover {
@@ -2849,7 +2850,7 @@ html[data-theme="dark"] .theme-toggle__icon--light {
   }
 }
 
-.multitool a:active,
+.multitool a:where(:not(.multitool__footer-links a)):active,
 .multitool button:where(:not(.multitool__brand)):active,
 .catalog-panel a:active,
 .text-block button:active,
@@ -2858,11 +2859,25 @@ html[data-theme="dark"] .theme-toggle__icon--light {
   box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor, transparent 78%);
 }
 
+.multitool__footer-links a:active .multitool__footer-link-label {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+}
+
 :is(a, button):focus-visible {
   position: relative;
   z-index: 4;
   outline: 2px solid var(--focus);
   outline-offset: -3px;
+}
+
+.multitool__footer-links a:focus-visible {
+  outline: none;
+}
+
+.multitool__footer-links a:focus-visible > span {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
 }
 
 .skip-link:focus-visible {
