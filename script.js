@@ -1,5 +1,5 @@
-import { createPanelNavigation } from './assets/panel-navigation.mjs?v=20261202-credit-wrap';
-import { getLocale, t, syncLocaleLinks } from './assets/locale.mjs?v=20261202-credit-wrap';
+import { createPanelNavigation } from './assets/panel-navigation.mjs?v=20261202-footer-links';
+import { getLocale, t, syncLocaleLinks } from './assets/locale.mjs?v=20261202-footer-links';
 
 const root = document.documentElement;
 const themeToggle = document.querySelector('.theme-toggle');

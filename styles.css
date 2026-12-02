@@ -2562,12 +2562,9 @@ html[data-theme="dark"] .logo-uomo img {
 }
 
 .multitool__footer-link-label {
+  text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-}
-
-.multitool__privacy-link .multitool__footer-link-label {
-  text-decoration-line: underline;
 }
 
 .multitool__legal-mark {
@@ -2830,7 +2827,6 @@ html[data-theme="dark"] .theme-toggle__icon--light {
   }
 
   .multitool__footer-links a:hover .multitool__footer-link-label {
-    text-decoration-line: underline;
     text-decoration-thickness: 1.5px;
   }
 
@@ -2864,7 +2860,6 @@ html[data-theme="dark"] .theme-toggle__icon--light {
 }
 
 .multitool__footer-links a:active .multitool__footer-link-label {
-  text-decoration-line: underline;
   text-decoration-thickness: 2px;
 }
 
