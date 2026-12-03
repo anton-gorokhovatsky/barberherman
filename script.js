@@ -1,5 +1,5 @@
-import { createPanelNavigation } from './assets/panel-navigation.mjs?v=20261203-window-controls';
-import { getLocale, t, syncLocaleLinks } from './assets/locale.mjs?v=20261203-window-controls';
+import { createPanelNavigation } from './assets/panel-navigation.mjs?v=20261203-music-spacing';
+import { getLocale, t, syncLocaleLinks } from './assets/locale.mjs?v=20261203-music-spacing';
 
 const root = document.documentElement;
 const themeToggle = document.querySelector('.theme-toggle');

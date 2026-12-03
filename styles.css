@@ -594,19 +594,13 @@ html[data-content-open="true"] .stage-overlay {
 
 .music-panel__archive {
   display: grid;
-  gap: 0;
+  gap: clamp(56px, 9vh, 96px);
 }
 
 .music-release {
   display: grid;
   min-width: 0;
   gap: clamp(16px, 2.6vh, 24px);
-}
-
-.music-release + .music-release {
-  margin-top: clamp(28px, 4.5vh, 48px);
-  padding-top: clamp(28px, 4.5vh, 48px);
-  border-top: var(--tool-rule);
 }
 
 .music-release__head {
@@ -753,7 +747,6 @@ html[data-content-open="true"] .stage-overlay {
   padding-left: 0;
   padding-right: 0;
   overflow: visible;
-  border-top: var(--tool-rule);
   counter-reset: music-track;
   list-style: none;
   overscroll-behavior-y: auto;
@@ -765,7 +758,6 @@ html[data-content-open="true"] .stage-overlay {
   grid-template-columns: 2.4ch minmax(0, 1fr);
   column-gap: 12px;
   padding: 8px 0 9px;
-  border-bottom: var(--tool-rule);
   counter-increment: music-track;
   font-size: clamp(.84rem, 3.8cqi, .98rem);
   line-height: 1.18;
