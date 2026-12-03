@@ -766,7 +766,8 @@ html[data-content-open="true"] .stage-overlay {
 .music-panel__tracks li::before {
   content: counter(music-track, decimal-leading-zero);
   color: color-mix(in srgb, currentColor, transparent 46%);
-  font: 560 .86em/1.18 var(--font);
+  /* Align the smaller numerals with the title’s capitals. */
+  font: 560 .86em/1.24 var(--font);
   font-variant-numeric: tabular-nums;
   letter-spacing: .02em;
 }
