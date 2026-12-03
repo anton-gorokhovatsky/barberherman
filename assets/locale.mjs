@@ -1,4 +1,4 @@
-import english from './locales/en.mjs?v=20261203-document-header';
+import english from './locales/en.mjs?v=20261203-document-pause';
 
 export const pageRoutes = Object.freeze({
   home: { ru: '/', en: '/en/' },

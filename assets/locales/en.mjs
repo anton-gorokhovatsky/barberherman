@@ -65,6 +65,8 @@ export default {
   'Настроить статистику: сейчас выключена': 'Analytics settings: currently disabled',
   'Уменьшить движение': 'Reduce motion',
   'Включить движение': 'Enable motion',
+  'Пауза': 'Pause',
+  'Пауза фонового видео': 'Pause background video',
   'Движение уменьшено в настройках системы': 'Reduced motion is enabled in your system settings',
   'Включить тёмную тему': 'Switch to dark theme',
   'Включить светлую тему': 'Switch to light theme',

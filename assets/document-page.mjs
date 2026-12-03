@@ -1,5 +1,5 @@
-import { t } from './locale.mjs?v=20261203-document-header';
-import { createMotionPreference, createStageVideo } from './stage-video.mjs?v=20261203-document-header';
+import { t } from './locale.mjs?v=20261203-document-pause';
+import { createMotionPreference, createStageVideo } from './stage-video.mjs?v=20261203-document-pause';
 
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
@@ -16,7 +16,12 @@ const stageVideo = createStageVideo({
 const toggle = document.querySelector('.motion-toggle');
 
 function applyMotion() {
-  motion.syncControl(toggle, t);
+  motion.syncControl(toggle);
+  if (toggle?.getAttribute('aria-disabled') === 'true') {
+    toggle.setAttribute('aria-description', t('Движение уменьшено в настройках системы'));
+  } else {
+    toggle?.removeAttribute('aria-description');
+  }
   stageVideo.refresh();
 }
 

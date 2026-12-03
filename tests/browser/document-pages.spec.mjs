@@ -30,6 +30,7 @@ test('privacy and 404 share the background video and respect motion and data pre
   await page.locator('.motion-toggle').click();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('.motion-toggle')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('.motion-toggle')).toHaveAccessibleDescription('Движение уменьшено в настройках системы');
   await expect(active).not.toHaveAttribute('src', /.+/);
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -38,6 +39,36 @@ test('privacy and 404 share the background video and respect motion and data pre
   await expect(root).toHaveAttribute('data-video-load', 'blocked');
   await expect(active).not.toHaveAttribute('src', /.+/);
   await expect(page.locator('.stage')).toHaveCSS('background-image', /hero(?:-mobile)?\.jpg/);
+});
+
+test('the document pause button leaves room beside its hover fill and has a visible label', async ({ page }) => {
+  test.skip(page.viewportSize().width <= 900, 'The same-row hover is checked on a wide layout.');
+  for (const [route, name, label] of [
+    ['/privacy.html', 'Пауза фонового видео', 'Пауза'],
+    ['/en/404.html', 'Pause background video', 'Pause'],
+  ]) {
+    await page.goto(`${route}?qa-video-load=manual`);
+    const button = page.getByRole('button', { name, exact: true });
+    const nav = page.locator('.privacy-document__links a').first();
+    await expect(button).toHaveText(label);
+    await expect(button).not.toHaveAttribute('title', /.+/);
+    await button.hover();
+    await expect(button).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    const buttonBox = await button.boundingBox();
+    const navBox = await nav.boundingBox();
+    expect(navBox.x - (buttonBox.x + buttonBox.width)).toBeGreaterThanOrEqual(8);
+
+    await page.mouse.move(2, 2);
+    await page.keyboard.press('Tab');
+    await button.focus();
+    await expect(button).toHaveCSS('outline-style', 'solid');
+    await button.press('Space');
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(button).toHaveText(label);
+    await expect(button).not.toHaveAttribute('title', /.+/);
+    await button.press('Space');
+    await expect(button).toHaveAttribute('aria-pressed', 'false');
+  }
 });
 
 test('desktop privacy scrolls the text while its header stays in view', async ({ page }) => {

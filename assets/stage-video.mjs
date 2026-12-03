@@ -38,12 +38,14 @@ export function createMotionPreference() {
     const reduced = isReduced();
     document.documentElement.dataset.reduceMotion = String(reduced);
     if (!button) return;
-    const label = system.matches ? t('Движение уменьшено в настройках системы')
-      : reduced ? t('Включить движение') : t('Уменьшить движение');
-    button.title = label;
-    button.setAttribute('aria-label', label);
     button.setAttribute('aria-pressed', String(reduced));
     button.setAttribute('aria-disabled', String(system.matches));
+    if (t) {
+      const label = system.matches ? t('Движение уменьшено в настройках системы')
+        : reduced ? t('Включить движение') : t('Уменьшить движение');
+      button.title = label;
+      button.setAttribute('aria-label', label);
+    }
   }
 
   function watch(onChange) {
