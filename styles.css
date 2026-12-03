@@ -91,6 +91,7 @@
   --icon-size-state: 23px;
   --icon-size-compact: 22px;
   --icon-size-delicate: 21px;
+  --utility-cell-size: 48px;
   --icon-stroke-default: 1.65;
   --icon-stroke-light: 1.55;
   --icon-stroke-bold: 1.7;
@@ -1117,7 +1118,6 @@ html[data-track-phase="end"] .music-panel__track-title-text {
   min-height: 54px;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  column-gap: 12px;
   padding-inline: var(--document-inline);
   border-bottom: var(--tool-rule);
 }
@@ -1127,6 +1127,7 @@ html[data-track-phase="end"] .music-panel__track-title-text {
   min-width: 0;
   min-height: 44px;
   align-items: center;
+  margin-inline-end: 12px;
 }
 
 .privacy-document__brand-word {
@@ -1161,7 +1162,7 @@ html[data-track-phase="end"] .music-panel__track-title-text {
 }
 
 .privacy-document__header > .motion-toggle {
-  min-width: 44px;
+  min-width: var(--utility-cell-size);
   min-height: 54px;
 }
 
@@ -2626,7 +2627,7 @@ html[data-theme="dark"] .logo-uomo img {
 }
 
 .multitool__footer {
-  --utility-floor: 48px;
+  --utility-floor: var(--utility-cell-size);
   --service-rail: calc(var(--utility-floor) * var(--service-controls));
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--service-rail);

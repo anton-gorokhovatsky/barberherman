@@ -1,5 +1,5 @@
-import { t } from './locale.mjs?v=20261203-document-surfaces';
-import { createMotionPreference, createStageVideo } from './stage-video.mjs?v=20261203-document-surfaces';
+import { t } from './locale.mjs?v=20261203-document-header';
+import { createMotionPreference, createStageVideo } from './stage-video.mjs?v=20261203-document-header';
 
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);

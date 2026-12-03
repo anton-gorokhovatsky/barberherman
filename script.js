@@ -1,6 +1,6 @@
-import { createPanelNavigation } from './assets/panel-navigation.mjs?v=20261203-document-surfaces';
-import { getLocale, t, syncLocaleLinks } from './assets/locale.mjs?v=20261203-document-surfaces';
-import { createMotionPreference, createStageVideo } from './assets/stage-video.mjs?v=20261203-document-surfaces';
+import { createPanelNavigation } from './assets/panel-navigation.mjs?v=20261203-document-header';
+import { getLocale, t, syncLocaleLinks } from './assets/locale.mjs?v=20261203-document-header';
+import { createMotionPreference, createStageVideo } from './assets/stage-video.mjs?v=20261203-document-header';
 
 const root = document.documentElement;
 const themeToggle = document.querySelector('.theme-toggle');
