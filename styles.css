@@ -328,12 +328,13 @@ html[data-content-open="true"] .stage-overlay {
 
 .text-block {
   --panel-available-height: calc(100svh - (2 * var(--layout-gutter)));
+  --text-block-max-width: 520px;
   --action-inline-inset: 12px;
   --action-content-gap: .75rem;
   --section-content-gap: 2rem;
   position: relative;
   z-index: 3;
-  width: clamp(366px, 31vw, 520px);
+  width: clamp(366px, 31vw, var(--text-block-max-width));
   min-width: 0;
   max-height: var(--panel-available-height);
   align-self: start;
@@ -349,6 +350,12 @@ html[data-content-open="true"] .stage-overlay {
   grid-area: stack;
   justify-self: start;
   transform-origin: left center;
+}
+
+@media (min-width: 901px) {
+  .text-block--profile:lang(en) {
+    min-width: min(16.25rem, var(--text-block-max-width));
+  }
 }
 
 .text-block--practice {
@@ -512,7 +519,7 @@ html[data-content-open="true"] .stage-overlay {
 /* Linux WebKit can lack a Russian hyphenation dictionary. Author-provided
    language boundaries keep enlarged text readable without shrinking it;
    ordinary measures retain the accepted unhyphenated wrapping. */
-.text-block--profile :is(h2, p, dd, dt) {
+.text-block--profile :is(h2:where(:not(:lang(en))), p, dd, dt) {
   hyphens: none;
 }
 
@@ -1328,6 +1335,76 @@ html[data-track-phase="end"] .music-panel__track-title-text {
   position: relative;
   z-index: 2;
 }
+
+.window-controls {
+  position: fixed;
+  display: none;
+  inset: auto 0 max(16px, var(--safe-bottom));
+  inline-size: max-content;
+  max-inline-size: calc(100vw - 32px);
+  max-block-size: calc(100dvh - 32px);
+  margin: 0 auto;
+  padding: 0;
+  overflow: auto;
+  font: 550 var(--type-caption)/1.2 var(--font);
+}
+
+.window-controls:popover-open {
+  display: block;
+}
+
+.window-controls__header,
+.window-controls__actions {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+}
+
+.window-controls__header {
+  border-bottom: var(--tool-rule);
+}
+
+.window-controls__header h2 {
+  align-self: center;
+  margin: 0;
+  padding: 8px 12px;
+  font: inherit;
+}
+
+.window-controls button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 6px 12px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+
+.window-controls__header button,
+.window-controls__actions button + button {
+  border-inline-start: var(--tool-rule);
+}
+
+.window-controls [data-window-move] {
+  display: grid;
+  place-items: center;
+  flex: 1;
+}
+
+.window-controls [data-window-move] svg {
+  width: var(--icon-size-default);
+  height: var(--icon-size-default);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--icon-stroke-default);
+  transform: rotate(var(--window-arrow-angle, 0deg));
+}
+
+.window-controls [data-window-move="ArrowLeft"] { --window-arrow-angle: 180deg; }
+.window-controls [data-window-move="ArrowUp"] { --window-arrow-angle: -90deg; }
+.window-controls [data-window-move="ArrowDown"] { --window-arrow-angle: 90deg; }
 
 .multitool {
   --service-controls: 4;
@@ -2819,6 +2896,7 @@ html[data-theme="dark"] .theme-toggle__icon--light {
   .catalog-panel a:hover,
   .gallery-stage button:hover,
   .privacy-consent button:hover,
+  .window-controls button:hover,
   .privacy-document__back:hover,
   .privacy-document__settings:hover {
     background: var(--tool-hover);
@@ -2857,6 +2935,7 @@ html[data-theme="dark"] .theme-toggle__icon--light {
 .multitool button:where(:not(.multitool__brand)):active,
 .catalog-panel a:active,
 .text-block button:active,
+.window-controls button:active,
 .gallery-stage button:active {
   background: color-mix(in srgb, var(--tool-hover), currentColor 5%);
   box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor, transparent 78%);

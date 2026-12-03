@@ -1787,6 +1787,67 @@ test('menu and content-panel keyboard dragging match the responsive contract', a
   await expect(gallery).toHaveAttribute('data-drag-y', '0');
 });
 
+test('window controls move the selected window with clicks and return focus', async ({ page, browser, baseURL }) => {
+  await openReady(page);
+  const controls = page.locator('#window-controls');
+  const menuHandle = page.locator('.multitool__drag-handle');
+  await expect(controls).toBeHidden();
+  if (page.viewportSize().width <= 900) {
+    await expect(menuHandle).toBeDisabled();
+    return;
+  }
+
+  const menu = page.locator('.multitool');
+  const moveUp = controls.getByRole('button', { name: 'Вверх', exact: true });
+  const reset = controls.getByRole('button', { name: 'На место', exact: true });
+  const done = controls.getByRole('button', { name: 'Готово', exact: true });
+  await menuHandle.click();
+  await expect(controls).toBeVisible();
+  await expect(menuHandle).toHaveAttribute('aria-expanded', 'true');
+  await moveUp.click();
+  await expect(menu).toHaveAttribute('data-drag-y', /-\d+/);
+  await reset.click();
+  await expect(menu).toHaveAttribute('data-drag-y', '0');
+  await done.click();
+  await expect(controls).toBeHidden();
+  await expect(menuHandle).toBeFocused();
+  await menuHandle.press('Enter');
+  await expect(controls).toBeVisible();
+  await done.press('Shift+Tab');
+  await expect(controls).toBeHidden();
+
+  await page.locator('[data-panel="profile"]').click();
+  const profile = page.locator('#profile-panel');
+  const profileHandle = profile.locator('.text-block__drag-handle');
+  await profileHandle.click();
+  await expect(controls).toBeVisible();
+  await moveUp.click();
+  await expect(profile).toHaveAttribute('data-drag-y', /-\d+/);
+  await expect(menu).toHaveAttribute('data-drag-y', '0');
+  await page.keyboard.press('Escape');
+  await expect(controls).toBeHidden();
+  await expect(profile).toBeVisible();
+  await expect(profileHandle).toBeFocused();
+
+  await profileHandle.click();
+  await expect(controls).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 900 });
+  await expect(controls).toBeHidden();
+  await expect(profileHandle).toBeDisabled();
+
+  const touchContext = await browser.newContext({ baseURL, hasTouch: true, viewport: { width: 1060, height: 900 } });
+  try {
+    const tablet = await touchContext.newPage();
+    await openReady(tablet);
+    expect(await tablet.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
+    await tablet.getByRole('button', { name: 'Переместить меню', exact: true }).tap();
+    await tablet.getByRole('button', { name: 'Вверх', exact: true }).tap();
+    await expect(tablet.locator('.multitool')).toHaveAttribute('data-drag-y', /-\d+/);
+  } finally {
+    await touchContext.close();
+  }
+});
+
 test('pointer dragging has elastic boundary feedback and settles inside the safe area', async ({ page }) => {
   await openReady(page, '/?qa-theme=light&qa-motion=full&qa-analytics=denied&qa-online=1&qa-weather-temperature=20&qa-weather-code=0');
   if ((await page.viewportSize()).width <= 900) return;

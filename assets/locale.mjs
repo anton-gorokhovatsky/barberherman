@@ -1,4 +1,4 @@
-import english from './locales/en.mjs?v=20261203-analytics-preview';
+import english from './locales/en.mjs?v=20261203-window-controls';
 
 export const pageRoutes = Object.freeze({
   home: { ru: '/', en: '/en/' },

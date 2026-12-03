@@ -137,6 +137,28 @@ test('enlarged English text keeps the language control, keyboard path and readin
   for (const section of ['profile','practice','music']) {
     await page.locator(`[data-panel="${section}"]`).click();
     await expect(page.locator(`#${section}-panel`)).toBeVisible();
+    if (section === 'profile') {
+      const fragments = await page.locator('#profile-title').evaluate(heading => {
+        const words = [...heading.childNodes].filter(node => node.nodeType === Node.TEXT_NODE);
+        return words.map(node => {
+          const lines = new Map();
+          const range = document.createRange();
+          for (const [offset, letter] of [...node.data].entries()) {
+            if (letter === '\u00ad') continue;
+            range.setStart(node, offset);
+            range.setEnd(node, offset + 1);
+            const top = Math.round([...range.getClientRects()].at(-1).top);
+            lines.set(top, (lines.get(top) || '') + letter);
+          }
+          return [...lines.values()];
+        });
+      });
+      expect(fragments.map(word => word.join(''))).toEqual(['Herman', 'Vinokurov']);
+      for (const word of fragments) {
+        if (page.viewportSize().width > 900) expect(word).toHaveLength(1);
+        for (const fragment of word) expect(fragment.length).toBeGreaterThanOrEqual(3);
+      }
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
     await page.locator(`[data-close-panel="${section}"]`).click();
   }

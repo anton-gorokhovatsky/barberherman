@@ -1,5 +1,5 @@
-import { createPanelNavigation } from './assets/panel-navigation.mjs?v=20261203-analytics-preview';
-import { getLocale, t, syncLocaleLinks } from './assets/locale.mjs?v=20261203-analytics-preview';
+import { createPanelNavigation } from './assets/panel-navigation.mjs?v=20261203-window-controls';
+import { getLocale, t, syncLocaleLinks } from './assets/locale.mjs?v=20261203-window-controls';
 
 const root = document.documentElement;
 const themeToggle = document.querySelector('.theme-toggle');
@@ -33,6 +33,14 @@ const weatherTemperatureLabel = document.querySelector('[data-weather-temperatur
 const weatherStatusLabel = document.querySelector('[data-weather-status]');
 const weatherLink = document.querySelector('.multitool__weather');
 const privacyConsent = document.getElementById('privacy-consent');
+const windowControls = document.getElementById('window-controls');
+const hasWindowControls = typeof windowControls?.showPopover === 'function';
+const windowDirections = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 const privacySettingsButtons = [...document.querySelectorAll('[data-privacy-settings]')];
 const privacySettingsLabel = document.querySelector('[data-privacy-settings-label]');
 const analyticsChoiceButtons = [...document.querySelectorAll('[data-analytics-choice]')];
@@ -122,6 +130,7 @@ let analyticsConsent = 'prompt';
 let metrikaInitialized = false;
 let privacyConsentTimer = 0;
 let privacySettingsReturnTarget = null;
+let activeWindowMove = null;
 let menuOpen = true;
 let menuDrawerAnimation = null;
 let galleryIndex = 0;
@@ -247,6 +256,7 @@ function hidePrivacyConsent({ returnFocus = false } = {}) {
 function showPrivacyConsent({ rememberFocus = false } = {}) {
   if (!privacyConsent) return;
 
+  closeWindowControls();
   window.clearTimeout(privacyConsentTimer);
   if (rememberFocus && document.activeElement instanceof HTMLElement) {
     privacySettingsReturnTarget = document.activeElement;
@@ -1070,6 +1080,7 @@ function setPanelState(name, visible, { returnFocus = false, animate = true } = 
   const wasVisible = panelIsOpen(name);
   if (wasVisible === visible) return;
 
+  if (!visible && activeWindowMove && panel.contains(activeWindowMove.handle)) closeWindowControls();
   button.setAttribute('aria-pressed', String(visible));
   button.setAttribute('aria-expanded', String(visible));
   animatePanelVisibility(panel, visible, { animate });
@@ -1871,11 +1882,95 @@ function resetPanelPosition(panel) {
   panel.style.setProperty('--drag-y', '0px');
 }
 
+function closeWindowControls({ returnFocus = false } = {}) {
+  if (!activeWindowMove) return false;
+
+  const { handle } = activeWindowMove;
+  activeWindowMove = null;
+  handle.setAttribute('aria-expanded', 'false');
+  if (windowControls.matches(':popover-open')) windowControls.hidePopover();
+  if (returnFocus && !handle.disabled && !handle.closest('[hidden]')) {
+    handle.focus({ preventScroll: true });
+  }
+  return true;
+}
+
+function bindWindowMovement(handle, move, reset) {
+  if (hasWindowControls) {
+    handle.setAttribute('aria-controls', windowControls.id);
+    handle.setAttribute('aria-haspopup', 'dialog');
+    handle.setAttribute('aria-expanded', 'false');
+    const description = t('Открыть кнопки перемещения');
+    handle.setAttribute('aria-description', description);
+    handle.title = description;
+    handle.addEventListener('click', (event) => {
+      if (event.detail > 1) return;
+      if (activeWindowMove?.handle === handle) {
+        closeWindowControls({ returnFocus: true });
+        return;
+      }
+
+      closeWindowControls();
+      activeWindowMove = { handle, move, reset };
+      handle.setAttribute('aria-expanded', 'true');
+      windowControls.showPopover();
+      windowControls.querySelector('[data-window-move]').focus({ preventScroll: true });
+    });
+  }
+
+  handle.addEventListener('keydown', (event) => {
+    if (handle.disabled) return;
+
+    if (event.key === 'Home') {
+      reset({ announce: true });
+      event.preventDefault();
+      return;
+    }
+
+    const direction = windowDirections[event.key];
+    if (!direction) return;
+
+    const step = event.shiftKey ? 48 : 16;
+    move(direction[0] * step, direction[1] * step, { announce: true });
+    event.preventDefault();
+  });
+}
+
+windowControls?.addEventListener('toggle', (event) => {
+  if (event.newState === 'closed' && !windowControls.matches(':popover-open')) closeWindowControls();
+});
+
+windowControls?.addEventListener('focusout', (event) => {
+  if (event.relatedTarget instanceof HTMLElement && !windowControls.contains(event.relatedTarget)) {
+    closeWindowControls();
+  }
+});
+
+windowControls?.addEventListener('click', (event) => {
+  if (!activeWindowMove) return;
+  const button = event.target.closest('button');
+  if (!button) return;
+
+  if (button.hasAttribute('data-window-done')) closeWindowControls({ returnFocus: true });
+  else if (button.hasAttribute('data-window-reset')) activeWindowMove.reset();
+  else if (button.dataset.windowMove) {
+    const [x, y] = windowDirections[button.dataset.windowMove];
+    activeWindowMove.move(x * 16, y * 16);
+  }
+});
+
 function enablePanelDragging(panel) {
   const handle = panel.querySelector('.text-block__drag-handle, .gallery-stage__drag-handle, .catalog-panel__drag-handle');
   if (!handle) return;
 
   let dragState = null;
+  let suppressHandleClick = false;
+
+  handle.addEventListener('click', (event) => {
+    if (!suppressHandleClick) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  });
 
   panel.addEventListener('pointerdown', (event) => {
     if (mobileQuery.matches || event.button !== 0) return;
@@ -1896,7 +1991,8 @@ function enablePanelDragging(panel) {
     };
 
     bringPanelForward(panel);
-    panel.setPointerCapture(event.pointerId);
+    const startedOnHandle = handle.contains(event.target);
+    (startedOnHandle ? handle : panel).setPointerCapture(event.pointerId);
   });
 
   panel.addEventListener('pointermove', (event) => {
@@ -1923,6 +2019,10 @@ function enablePanelDragging(panel) {
   const finishDrag = (event) => {
     if (!dragState || event.pointerId !== dragState.pointerId) return;
 
+    if (dragState.active) {
+      suppressHandleClick = true;
+      window.setTimeout(() => { suppressHandleClick = false; }, 0);
+    }
     const offset = panelOffset(panel);
     dragState = null;
     panel.classList.remove('is-dragging');
@@ -1938,30 +2038,13 @@ function enablePanelDragging(panel) {
     setPanelOffset(panel, offset.x, offset.y);
   });
 
-  handle.addEventListener('keydown', (event) => {
-    if (mobileQuery.matches) return;
-
-    if (event.key === 'Home') {
-      resetPanelPosition(panel);
-      bringPanelForward(panel);
-      event.preventDefault();
-      return;
-    }
-
-    const directions = {
-      ArrowLeft: [-1, 0],
-      ArrowRight: [1, 0],
-      ArrowUp: [0, -1],
-      ArrowDown: [0, 1],
-    };
-    const direction = directions[event.key];
-    if (!direction) return;
-
+  bindWindowMovement(handle, (dx, dy) => {
     const offset = panelOffset(panel);
-    const step = event.shiftKey ? 48 : 16;
-    setPanelOffset(panel, offset.x + direction[0] * step, offset.y + direction[1] * step);
+    setPanelOffset(panel, offset.x + dx, offset.y + dy);
     bringPanelForward(panel);
-    event.preventDefault();
+  }, () => {
+    resetPanelPosition(panel);
+    bringPanelForward(panel);
   });
 }
 
@@ -2039,12 +2122,19 @@ function clampCurrentMultitoolPosition() {
 function syncMultitoolDragAvailability() {
   if (!multitoolDragHandle) return;
 
-  const isAvailable = !mobileQuery.matches && finePointerQuery.matches;
+  const canDrag = finePointerQuery.matches;
+  const isAvailable = !mobileQuery.matches && (hasWindowControls || canDrag);
   multitoolDragHandle.disabled = !isAvailable;
   multitoolDragHandle.tabIndex = isAvailable ? 0 : -1;
   multitoolDragHandle.setAttribute('aria-hidden', String(!isAvailable));
-  if (!isAvailable) resetMultitoolPosition();
-  else requestAnimationFrame(clampCurrentMultitoolPosition);
+  multitoolDragHandle.title = isAvailable ? [
+    hasWindowControls && t('Открыть кнопки перемещения'),
+    canDrag && t('Перетащите меню · двойной клик — вернуть в центр'),
+  ].filter(Boolean).join(' · ') : '';
+  if (!isAvailable) {
+    if (activeWindowMove?.handle === multitoolDragHandle) closeWindowControls();
+    resetMultitoolPosition();
+  } else requestAnimationFrame(clampCurrentMultitoolPosition);
 }
 
 function syncPanelDragAvailability() {
@@ -2141,39 +2231,21 @@ function enableMultitoolDragging() {
   window.addEventListener('pointercancel', finishDrag);
 
   multitool.addEventListener('dblclick', (event) => {
-    if (mobileQuery.matches) return;
+    if (mobileQuery.matches || !finePointerQuery.matches) return;
     if (event.target.closest('a, button:not(.multitool__drag-handle), input, select, textarea, [contenteditable="true"]')) return;
+    if (activeWindowMove?.handle === multitoolDragHandle) closeWindowControls();
     resetMultitoolPosition({ announce: true });
     multitoolDragHandle.blur();
     event.preventDefault();
   });
 
-  multitoolDragHandle.addEventListener('keydown', (event) => {
-    if (mobileQuery.matches) return;
-
-    if (event.key === 'Home') {
-      resetMultitoolPosition({ announce: true });
-      event.preventDefault();
-      return;
-    }
-
-    const directions = {
-      ArrowLeft: [-1, 0],
-      ArrowRight: [1, 0],
-      ArrowUp: [0, -1],
-      ArrowDown: [0, 1],
-    };
-    const direction = directions[event.key];
-    if (!direction) return;
-
+  bindWindowMovement(multitoolDragHandle, (dx, dy, { announce = false } = {}) => {
     const offset = multitoolOffset();
-    const step = event.shiftKey ? 48 : 16;
-    setMultitoolOffset(offset.x + direction[0] * step, offset.y + direction[1] * step);
+    setMultitoolOffset(offset.x + dx, offset.y + dy);
     panelLayer += 1;
     multitool.style.zIndex = String(panelLayer);
-    showMultitoolStatus(t('Положение меню изменено · Home — вернуть в центр'));
-    event.preventDefault();
-  });
+    if (announce) showMultitoolStatus(t('Положение меню изменено · Home — вернуть в центр'));
+  }, resetMultitoolPosition);
 }
 
 let initialLogoView = 'grid';
@@ -2202,9 +2274,9 @@ setMenuOpen(visualQAMenu !== 'compact', {
 });
 focusVisualQASection();
 syncStageVideos();
+enableMultitoolDragging();
 syncMultitoolDragAvailability();
 syncPanelDragAvailability();
-enableMultitoolDragging();
 applyVisualQADragState();
 
 const panelNavigation = createPanelNavigation({
@@ -2391,6 +2463,11 @@ textScrollSurfaces.forEach((scrollSurface) => {
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
 
+  if (closeWindowControls({ returnFocus: true })) {
+    event.preventDefault();
+    return;
+  }
+
   if (privacyConsent && !privacyConsent.hidden) {
     hidePrivacyConsent({ returnFocus: true });
     event.preventDefault();
@@ -2422,6 +2499,7 @@ mobileQuery.addEventListener('change', () => {
   syncMultitoolDragAvailability();
   syncPanelDragAvailability();
   if (mobileQuery.matches) {
+    closeWindowControls();
     draggablePanels.forEach(resetPanelPosition);
     keepSinglePanelOnMobile();
   } else {

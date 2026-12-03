@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -23,3 +28,30 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm test
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publication.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v5
+      - name: Collect public site files
+        run: |
+          site="$RUNNER_TEMP/barberherman-pages"
+          mkdir -p "$site"
+          cp -R assets en "$site/"
+          cp 404.html CNAME index.html privacy.html robots.txt script.js sitemap.xml styles.css "$site/"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/barberherman-pages
+      - id: publication
+        uses: actions/deploy-pages@v4
