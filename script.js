@@ -1,5 +1,5 @@
-import { createPanelNavigation } from './assets/panel-navigation.mjs?v=20261202-footer-hover-only';
-import { getLocale, t, syncLocaleLinks } from './assets/locale.mjs?v=20261202-footer-hover-only';
+import { createPanelNavigation } from './assets/panel-navigation.mjs?v=20261203-analytics-preview';
+import { getLocale, t, syncLocaleLinks } from './assets/locale.mjs?v=20261203-analytics-preview';
 
 const root = document.documentElement;
 const themeToggle = document.querySelector('.theme-toggle');
@@ -79,6 +79,7 @@ const visualQAFocus = queryParams.get('qa-focus');
 const visualQASafeArea = queryParams.get('qa-safe-area');
 const visualQAPresence = queryParams.get('qa-presence');
 const visualQAAnalytics = queryParams.get('qa-analytics');
+const isAnalyticsPreview = ['granted', 'denied', 'prompt'].includes(visualQAAnalytics);
 const visualQAOnline = Number.parseInt(queryParams.get('qa-online') || '', 10);
 const visualQAWeatherTemperature = Number.parseFloat(queryParams.get('qa-weather-temperature') || '');
 const visualQAWeatherCode = Number.parseInt(queryParams.get('qa-weather-code') || '', 10);
@@ -144,9 +145,7 @@ function normalizeAnalyticsConsent(value) {
 }
 
 function loadAnalyticsConsent() {
-  if (['granted', 'denied', 'prompt'].includes(visualQAAnalytics)) {
-    return visualQAAnalytics;
-  }
+  if (isAnalyticsPreview) return visualQAAnalytics;
   try {
     return normalizeAnalyticsConsent(localStorage.getItem(analyticsConsentStorageKey));
   } catch {
@@ -155,7 +154,7 @@ function loadAnalyticsConsent() {
 }
 
 function storeAnalyticsConsent(value) {
-  if (['granted', 'denied', 'prompt'].includes(visualQAAnalytics)) return;
+  if (isAnalyticsPreview) return;
   try {
     localStorage.setItem(analyticsConsentStorageKey, value);
   } catch {
@@ -172,7 +171,7 @@ function ensureMetrikaFunction() {
 }
 
 function startMetrika() {
-  if (metrikaInitialized) return;
+  if (isAnalyticsPreview || metrikaInitialized) return;
 
   window[metrikaDisableKey] = false;
   ensureMetrikaFunction();

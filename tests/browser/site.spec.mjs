@@ -293,6 +293,48 @@ test('analytics compound icon keeps one quiet modifier in the shared optical slo
   }
 });
 
+test('analytics preview is visual and regular consent controls the tracker', async ({ page }) => {
+  const requests = [];
+  await page.route('https://mc.yandex.ru/**', (route) => {
+    requests.push(route.request().url());
+    return route.abort();
+  });
+
+  const regularParams = new URLSearchParams(baseQuery);
+  regularParams.delete('qa-analytics');
+  const home = `/?${regularParams}`;
+  const root = page.locator('html');
+  const tracker = page.locator('#yandex-metrika-script');
+  const settings = page.locator('#privacy-settings');
+  const grant = page.locator('[data-analytics-choice="granted"]');
+  const deny = page.locator('[data-analytics-choice="denied"]');
+
+  await openReady(page, home);
+  await expect(root).toHaveAttribute('data-analytics-consent', 'prompt');
+  await expect(tracker).toHaveCount(0);
+  await deny.click();
+
+  await openReady(page, `${home}&qa-analytics=granted`);
+  await expect(root).toHaveAttribute('data-analytics-consent', 'granted');
+  expect(await tracker.count()).toBe(0);
+  expect(requests).toHaveLength(0);
+
+  await openReady(page, home);
+  await expect(root).toHaveAttribute('data-analytics-consent', 'denied');
+  await settings.click();
+  await Promise.all([
+    page.waitForRequest(/https:\/\/mc\.yandex\.ru\/metrika\/tag\.js\?/),
+    grant.click(),
+  ]);
+  await expect(tracker).toHaveCount(1);
+  await settings.click();
+  await deny.click();
+  await openReady(page, home);
+  await expect(root).toHaveAttribute('data-analytics-consent', 'denied');
+  await expect(tracker).toHaveCount(0);
+  expect(requests).toHaveLength(1);
+});
+
 test('status notices reuse the expanded interface material', async ({ page }) => {
   await openReady(page);
 
