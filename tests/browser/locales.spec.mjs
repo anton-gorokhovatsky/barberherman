@@ -138,6 +138,7 @@ test('enlarged English text keeps the language control, keyboard path and readin
     await page.locator(`[data-panel="${section}"]`).click();
     await expect(page.locator(`#${section}-panel`)).toBeVisible();
     if (section === 'profile') {
+      expect(await page.locator('#profile-panel .facts dt').last().innerText()).toBe('Russia\nEurope\nUSA');
       const fragments = await page.locator('#profile-title').evaluate(heading => {
         const words = [...heading.childNodes].filter(node => node.nodeType === Node.TEXT_NODE);
         return words.map(node => {
@@ -173,7 +174,7 @@ test('both locales keep secondary pages and their language links inside a 320 px
   for (const prefix of ['', '/en']) for (const file of ['privacy.html','404.html']) {
     await ready(page, `${prefix}/${file}?qa-theme=dark`);
     await page.evaluate(() => {document.documentElement.style.fontSize='200%';});
-    await expect.poll(() => page.locator('.locale-switch').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(24);
+    await expect.poll(() => page.locator('[data-locale-switch]').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(24);
     const geometry = await page.locator('.privacy-document').evaluate(card => {
       const bounds = card.getBoundingClientRect();
       const outside = [];
@@ -206,7 +207,7 @@ test('both locales keep secondary pages and their language links inside a 320 px
     }
     await link.click();
     await expect(page.locator('html')).toHaveAttribute('lang',prefix?'ru':'en');
-    await expect(page.locator('h1')).toHaveText(file==='privacy.html'?(prefix?'Конфиденциальность':'Privacy'):(prefix?'Страница не найдена':'Page not found'));
+    await expect(page.locator('h1')).toHaveText(file==='privacy.html'?(prefix?/^Конфиден\u00adциаль\u00adность$/: 'Privacy'):(prefix?'Страница не найдена':'Page not found'));
     if(file==='privacy.html') await expect(page.locator('.privacy-document__settings')).toHaveAttribute('href',prefix?'index.html#privacy-settings':'/en/#privacy-settings');
   }
 });

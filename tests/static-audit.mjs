@@ -7,7 +7,7 @@ import { parsePanelAddress, panelAddress } from '../assets/panel-navigation.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (file) => readFile(path.join(root, file), 'utf8');
-const [index, privacy, notFound, script, styles, robots, sitemap] = await Promise.all([
+const [index, privacy, notFound, script, styles, robots, sitemap, stageVideo] = await Promise.all([
   read('index.html'),
   read('privacy.html'),
   read('404.html'),
@@ -15,6 +15,7 @@ const [index, privacy, notFound, script, styles, robots, sitemap] = await Promis
   read('styles.css'),
   read('robots.txt'),
   read('sitemap.xml'),
+  read('assets/stage-video.mjs'),
 ]);
 
 function firstInteractiveMarkup(html) {
@@ -219,9 +220,13 @@ test('crawler metadata exposes the canonical public pages and a useful 404', () 
 });
 
 test('only the selected video variants remain and stay within their budgets', async () => {
-  assert.match(index, /data-src="assets\/hero-desktop-v2\.mp4(?:\?[^"']+)?"/);
-  assert.match(index, /data-src="assets\/hero-mobile\.mp4(?:\?[^"']+)?"/);
-  assert.doesNotMatch(index, /assets\/hero-desktop\.mp4/);
+  assert.match(stageVideo, /\/assets\/hero-desktop-v2\.mp4\?/);
+  assert.match(stageVideo, /\/assets\/hero-mobile\.mp4\?/);
+  for (const html of [index, privacy, notFound]) {
+    assert.match(html, /class="stage" aria-hidden="true"/);
+    assert.doesNotMatch(html, /<video\b/);
+  }
+  assert.doesNotMatch(stageVideo, /assets\/hero-desktop\.mp4/);
   await assert.rejects(access(path.join(root, 'assets/hero-desktop.mp4')));
 
   const { stat } = await import('node:fs/promises');
@@ -231,9 +236,9 @@ test('only the selected video variants remain and stay within their budgets', as
   ]);
   assert.ok(desktop.size <= 2_100_000, `desktop video is ${desktop.size} bytes`);
   assert.ok(mobile.size <= 1_250_000, `mobile video is ${mobile.size} bytes`);
-  assert.match(script, /window\.requestIdleCallback\(activateStageVideoLoad, \{ timeout: 4000 \}\)/);
-  assert.match(script, /\['slow-2g', '2g'\]\.includes\(effectiveType\)/);
-  assert.match(script, /visualQAVideoLoad === 'manual'/);
+  assert.match(stageVideo, /window\.requestIdleCallback\(activateStageVideoLoad, \{ timeout: 4000 \}\)/);
+  assert.match(stageVideo, /\['slow-2g', '2g'\]\.includes\(connection\?\.effectiveType\)/);
+  assert.match(stageVideo, /loadMode === 'manual'/);
 });
 
 test('closed panels hydrate their images only when opened', () => {

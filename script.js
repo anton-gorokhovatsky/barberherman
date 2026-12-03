@@ -1,5 +1,6 @@
-import { createPanelNavigation } from './assets/panel-navigation.mjs?v=20261203-music-spacing';
-import { getLocale, t, syncLocaleLinks } from './assets/locale.mjs?v=20261203-music-spacing';
+import { createPanelNavigation } from './assets/panel-navigation.mjs?v=20261203-document-surfaces';
+import { getLocale, t, syncLocaleLinks } from './assets/locale.mjs?v=20261203-document-surfaces';
+import { createMotionPreference, createStageVideo } from './assets/stage-video.mjs?v=20261203-document-surfaces';
 
 const root = document.documentElement;
 const themeToggle = document.querySelector('.theme-toggle');
@@ -58,27 +59,23 @@ const galleryCount = document.querySelector('[data-gallery-count]');
 const galleryCountA11y = document.querySelector('[data-gallery-count-a11y]');
 const galleryPrevious = document.querySelector('.gallery-stage__step--previous');
 const galleryNext = document.querySelector('.gallery-stage__step--next');
-const stageVideos = [...document.querySelectorAll('.stage-video')];
 const mobileQuery = window.matchMedia('(max-width: 900px)');
 const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const reduceTransparencyQuery = window.matchMedia('(prefers-reduced-transparency: reduce)');
 const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
-const dataConnection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+const motion = createMotionPreference();
+const { isReduced: prefersReducedMotion } = motion;
+const stageVideo = createStageVideo({ mobileQuery, prefersReducedMotion });
 const themeStorageKey = 'barberherman-theme';
-const motionStorageKey = 'barberherman-reduce-motion';
 const logoViewStorageKey = 'barberherman-logo-view';
 const queryParams = new URLSearchParams(window.location.search);
 const visualQASection = queryParams.get('qa-section');
-const visualQAVideoPhase = queryParams.get('hero-phase');
-const visualQAVideoLoad = queryParams.get('qa-video-load');
 const visualQAMenu = queryParams.get('qa-menu');
 const visualQATextScale = queryParams.get('qa-text');
 const visualQAContrast = queryParams.get('qa-contrast');
 const visualQAPanels = queryParams.get('qa-panels');
 const visualQATheme = queryParams.get('qa-theme');
 const visualQASystemTransparency = queryParams.get('qa-system-transparency');
-const visualQAMotion = queryParams.get('qa-motion');
 const visualQALogoView = queryParams.get('qa-logo-view');
 const visualQATickerPhase = queryParams.get('ticker-phase');
 const visualQATrackPhase = queryParams.get('track-phase');
@@ -109,12 +106,6 @@ root.dataset.presenceAvailable = String(Number.isFinite(visualQAOnline));
 root.dataset.galleryOpen = 'false';
 
 let hasSavedTheme = false;
-let hasSavedReducedMotion = false;
-let visualQAMotionOverride = visualQAMotion === 'reduce'
-  ? true
-  : visualQAMotion === 'full'
-    ? false
-    : null;
 let pointerFrame = 0;
 let latestPointerEvent = null;
 let latestGlassSurface = null;
@@ -138,8 +129,6 @@ let galleryScrollTimer = 0;
 let galleryTouchAnimationFrame = 0;
 let galleryTouchTargetPhysical = null;
 let galleryLoopReady = false;
-let stageVideoReady = visualQAVideoLoad === 'ready' || Boolean(visualQAVideoPhase);
-let stageVideoScheduleStarted = false;
 const panelAnimations = new Map();
 
 window[metrikaDisableKey] = true;
@@ -289,10 +278,8 @@ if (['start', 'middle', 'end'].includes(visualQATrackPhase)) {
 }
 try {
   hasSavedTheme = ['light', 'dark'].includes(localStorage.getItem(themeStorageKey));
-  hasSavedReducedMotion = localStorage.getItem(motionStorageKey) === 'true';
 } catch {
   hasSavedTheme = false;
-  hasSavedReducedMotion = false;
 }
 
 function showMultitoolStatus(message, { duration = 1300 } = {}) {
@@ -701,8 +688,6 @@ function setMenuOpen(open, { animate = true, force = false, focusToggle = true }
   });
   syncContentPresence();
   animateMenuDrawer(nextOpen, { animate, startHeight: closingHeight });
-  syncStageVideos();
-
   if (!nextOpen && focusToggle) {
     requestAnimationFrame(() => {
       window.scrollTo({
@@ -1241,11 +1226,6 @@ function applyVisualQADragState() {
   surface.classList.add('is-dragging');
 }
 
-function prefersReducedMotion() {
-  if (visualQAMotionOverride !== null) return visualQAMotionOverride;
-  return reduceMotionQuery.matches || hasSavedReducedMotion;
-}
-
 function prefersReducedTransparency() {
   return reduceTransparencyQuery.matches || visualQASystemTransparency === 'reduce';
 }
@@ -1573,166 +1553,15 @@ async function loadWeather() {
   }
 }
 
-function attachVideoSource(video) {
-  const source = video.dataset.src;
-  if (!source || video.dataset.sourceAttached === source) return;
-
-  video.src = source;
-  video.dataset.sourceAttached = source;
-  video.load();
-}
-
-function detachVideoSource(video) {
-  if (!video.dataset.sourceAttached && !video.getAttribute('src')) return;
-
-  video.pause();
-  video.removeAttribute('src');
-  delete video.dataset.sourceAttached;
-  video.load();
-}
-
-function lockVideoToVisualPhase(video) {
-  const phases = { start: .02, middle: .5, end: .96 };
-  if (!(visualQAVideoPhase in phases)) return;
-
-  const lockPhase = () => {
-    if (!Number.isFinite(video.duration) || video.duration <= 0) return;
-
-    video.pause();
-    video.currentTime = Math.min(video.duration - .05, video.duration * phases[visualQAVideoPhase]);
-    delete video.dataset.visualPhasePending;
-  };
-
-  /* Setting currentTime at loadedmetadata is ignored by some browsers until
-     the first frame is decoded. Keep visual QA deterministic by seeking only
-     once the media has current data. */
-  if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-    lockPhase();
-  } else if (video.dataset.visualPhasePending !== visualQAVideoPhase) {
-    video.dataset.visualPhasePending = visualQAVideoPhase;
-    video.addEventListener('loadeddata', lockPhase, { once: true });
-  }
-}
-
-function connectionConstrainsStageVideo() {
-  const effectiveType = dataConnection?.effectiveType || '';
-  return dataConnection?.saveData === true
-    || ['slow-2g', '2g'].includes(effectiveType);
-}
-
-function stageVideoCanLoad() {
-  return !prefersReducedMotion() && !connectionConstrainsStageVideo();
-}
-
-function activateStageVideoLoad() {
-  stageVideoScheduleStarted = false;
-
-  if (document.hidden || !stageVideoCanLoad()) {
-    syncStageVideos();
-    return;
-  }
-
-  stageVideoReady = true;
-  syncStageVideos();
-}
-
-function scheduleStageVideoLoad() {
-  if (visualQAVideoPhase || stageVideoReady) {
-    syncStageVideos();
-    return;
-  }
-
-  if (visualQAVideoLoad === 'manual' || !stageVideoCanLoad()) {
-    syncStageVideos();
-    return;
-  }
-
-  if (stageVideoScheduleStarted) return;
-  stageVideoScheduleStarted = true;
-  root.dataset.videoLoad = 'pending';
-
-  const scheduleWhenIdle = () => {
-    if ('requestIdleCallback' in window) {
-      window.requestIdleCallback(activateStageVideoLoad, { timeout: 4000 });
-    } else {
-      window.setTimeout(activateStageVideoLoad, 1500);
-    }
-  };
-
-  if (document.readyState === 'complete') scheduleWhenIdle();
-  else window.addEventListener('load', scheduleWhenIdle, { once: true });
-}
-
-function syncStageVideos() {
-  const mobile = mobileQuery.matches;
-  const isReduced = prefersReducedMotion();
-  const isConstrained = connectionConstrainsStageVideo();
-  const isVisualQA = Boolean(visualQAVideoPhase);
-
-  root.dataset.saveData = String(dataConnection?.saveData === true);
-  root.dataset.videoLoad = isVisualQA || (stageVideoReady && !isReduced && !isConstrained)
-    ? 'ready'
-    : isReduced || isConstrained
-      ? 'blocked'
-      : 'pending';
-
-  stageVideos.forEach((video) => {
-    const isMobileVideo = video.classList.contains('stage-video--mobile');
-    const isBreakpointVideo = mobile === isMobileVideo;
-    const shouldLoad = isBreakpointVideo
-      && (isVisualQA || (stageVideoReady && !isReduced && !isConstrained));
-    const shouldPlay = shouldLoad && !visualQAVideoPhase && !document.hidden;
-
-    if (shouldLoad) attachVideoSource(video);
-    else detachVideoSource(video);
-
-    if (visualQAVideoPhase && shouldLoad) {
-      lockVideoToVisualPhase(video);
-    } else if (shouldPlay) {
-      video.play().catch(() => {});
-    } else {
-      video.pause();
-    }
-  });
-}
-
-function applyMotionPreference({ persist = false } = {}) {
-  const isReduced = prefersReducedMotion();
-  const isSystemReduced = reduceMotionQuery.matches;
-  const title = isSystemReduced
-    ? t('Движение уменьшено в настройках системы')
-    : isReduced
-      ? t('Включить движение')
-      : t('Уменьшить движение');
-
-  root.dataset.reduceMotion = String(isReduced);
-  motionToggle?.setAttribute('aria-pressed', String(isReduced));
-  motionToggle?.setAttribute('aria-label', title);
-  motionToggle?.setAttribute('aria-disabled', String(isSystemReduced));
-
-  if (motionToggle) motionToggle.title = title;
-  if (isReduced) {
+function applyMotionPreference() {
+  motion.syncControl(motionToggle, t);
+  if (prefersReducedMotion()) {
     settleAllPanelAnimations();
     if (menuDrawerAnimation) {
       settleMenuDrawer(menuDrawerAnimation.open, menuDrawerAnimation.animation);
     }
   }
-
-  if (persist) {
-    try {
-      if (hasSavedReducedMotion) localStorage.setItem(motionStorageKey, 'true');
-      else localStorage.removeItem(motionStorageKey);
-    } catch {
-      // The selected preference still applies when storage is unavailable.
-    }
-  }
-
-  syncStageVideos();
-  scheduleStageVideoLoad();
-}
-
-function lockVideoPhaseForVisualQA() {
-  stageVideos.forEach(lockVideoToVisualPhase);
+  stageVideo.refresh();
 }
 
 async function focusVisualQASection() {
@@ -2264,7 +2093,6 @@ applyAnalyticsConsent(loadAnalyticsConsent());
 syncFeaturedMusicCover();
 loadWeather();
 startPresence();
-lockVideoPhaseForVisualQA();
 syncGalleryState(0);
 enableGalleryDragging();
 applyVisualQAContentState();
@@ -2273,7 +2101,6 @@ setMenuOpen(visualQAMenu !== 'compact', {
   focusToggle: false,
 });
 focusVisualQASection();
-syncStageVideos();
 enableMultitoolDragging();
 syncMultitoolDragAvailability();
 syncPanelDragAvailability();
@@ -2319,14 +2146,14 @@ themeToggle?.addEventListener('click', () => {
 });
 
 motionToggle?.addEventListener('click', () => {
-  if (reduceMotionQuery.matches) {
+  const saved = motion.toggle();
+  if (saved === null) {
     showMultitoolStatus(t('Движение уменьшено в настройках системы'));
     return;
   }
 
-  hasSavedReducedMotion = !hasSavedReducedMotion;
-  applyMotionPreference({ persist: true });
-  showMultitoolStatus(hasSavedReducedMotion ? t('Движение уменьшено') : t('Движение включено'));
+  applyMotionPreference();
+  showMultitoolStatus(saved ? t('Движение уменьшено') : t('Движение включено'));
 });
 
 multitoolMenuToggle?.addEventListener('click', () => {
@@ -2495,7 +2322,6 @@ mobileQuery.addEventListener('change', () => {
   if (!mobileQuery.matches) {
     setMenuOpen(true, { animate: false });
   }
-  syncStageVideos();
   syncMultitoolDragAvailability();
   syncPanelDragAvailability();
   if (mobileQuery.matches) {
@@ -2507,25 +2333,17 @@ mobileQuery.addEventListener('change', () => {
   }
   panelNavigation.record(mostRecentPanelName, { replace: true });
 });
-reduceMotionQuery.addEventListener('change', applyMotionPreference);
+motion.watch(applyMotionPreference);
 reduceTransparencyQuery.addEventListener('change', applyTransparencyPreference);
 colorSchemeQuery.addEventListener('change', (event) => {
   if (!hasSavedTheme) applyTheme(event.matches ? 'dark' : 'light');
 });
 document.addEventListener('visibilitychange', () => {
-  syncStageVideos();
-  if (!document.hidden) {
-    scheduleStageVideoLoad();
-    syncPresence();
-  }
+  if (!document.hidden) syncPresence();
 });
 window.addEventListener('pagehide', disconnectPresence);
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) startPresence();
-});
-dataConnection?.addEventListener?.('change', () => {
-  syncStageVideos();
-  scheduleStageVideoLoad();
 });
 finePointerQuery.addEventListener('change', syncMultitoolDragAvailability);
 window.addEventListener('resize', () => requestAnimationFrame(() => {

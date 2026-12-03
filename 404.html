@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-theme="light" data-page="404">
+<html lang="ru" data-theme="light" data-page="404" data-content-open="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -12,35 +12,48 @@
   <link rel="preload" href="/assets/type/golos-text/GolosText-Latin.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     (() => {
+      const params = new URLSearchParams(location.search);
+      const qaTheme = params.get('qa-theme');
       let theme = 'light';
       try {
-        const savedTheme = localStorage.getItem('barberherman-theme');
-        theme = savedTheme === 'light' || savedTheme === 'dark'
-          ? savedTheme
+        const saved = localStorage.getItem('barberherman-theme');
+        theme = qaTheme === 'light' || qaTheme === 'dark'
+          ? qaTheme
+          : saved === 'light' || saved === 'dark'
+          ? saved
           : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       } catch {
-        theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        theme = qaTheme === 'light' || qaTheme === 'dark'
+          ? qaTheme
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       }
       document.documentElement.dataset.theme = theme;
+      document.documentElement.dataset.systemReducedTransparency = String(
+        params.get('qa-system-transparency') === 'reduce'
+          || matchMedia('(prefers-reduced-transparency: reduce)').matches
+      );
       document.documentElement.style.colorScheme = theme;
       document.getElementById('theme-color').content = theme === 'dark' ? '#09090b' : '#f7f7f5';
     })();
   </script>
-  <link rel="stylesheet" href="/styles.css?v=20261203-music-spacing">
-  <script type="module" src="/assets/locale.mjs?v=20261203-music-spacing"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261203-document-surfaces">
+  <script type="module" src="/assets/document-page.mjs?v=20261203-document-surfaces"></script>
 </head>
-<body class="privacy-page">
+<body>
   <a class="skip-link" href="#content">К основному содержанию</a>
-  <div class="stage" aria-hidden="true"></div>
-  <main class="privacy-site" id="content" tabindex="-1">
+  <main class="site privacy-site">
+    <div class="stage" aria-hidden="true"><div class="stage-overlay"></div></div>
     <article class="privacy-document glass-surface glass-surface--expanded">
       <header class="privacy-document__header">
         <span class="privacy-document__brand" aria-label="Herman and Co"><span class="privacy-document__brand-word">Herman&nbsp;&amp;Co</span></span>
-        <div class="privacy-document__actions">
-          <a class="locale-switch" data-locale-switch="name" href="/en/404.html" hreflang="en" lang="en">English</a>
-        </div>
+        <button class="motion-toggle" type="button" aria-label="Уменьшить движение" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/motion-symbol.svg#motion"/></svg>
+        </button>
+        <nav class="privacy-document__links" aria-label="Навигация по сайту">
+          <a data-locale-switch="name" href="/en/404.html" hreflang="en" lang="en">English</a>
+        </nav>
       </header>
-      <div class="privacy-document__body">
+      <div class="privacy-document__body" id="content" tabindex="-1">
         <p class="privacy-document__updated">Ошибка 404</p>
         <h1>Страница не найдена</h1>
         <p>Возможно, адрес изменился или&nbsp;в&nbsp;нём есть опечатка.</p>

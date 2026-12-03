@@ -17,14 +17,14 @@ const edits = [
     file: 'privacy.html',
     replacements: [
       [/styles\.css\?v=[^"']+/g, `styles.css?v=${version}`],
-      [/assets\/locale\.mjs\?v=[^"']+/g, `assets/locale.mjs?v=${version}`],
+      [/assets\/document-page\.mjs\?v=[^"']+/g, `assets/document-page.mjs?v=${version}`],
     ],
   },
   {
     file: '404.html',
     replacements: [
       [/styles\.css\?v=[^"']+/g, `styles.css?v=${version}`],
-      [/assets\/locale\.mjs\?v=[^"']+/g, `assets/locale.mjs?v=${version}`],
+      [/assets\/document-page\.mjs\?v=[^"']+/g, `assets/document-page.mjs?v=${version}`],
     ],
   },
   {
@@ -32,6 +32,14 @@ const edits = [
     replacements: [
       [/assets\/locale\.mjs\?v=[^"']+/g, `assets/locale.mjs?v=${version}`],
       [/assets\/panel-navigation\.mjs\?v=[^"']+/g, `assets/panel-navigation.mjs?v=${version}`],
+      [/assets\/stage-video\.mjs\?v=[^"']+/g, `assets/stage-video.mjs?v=${version}`],
+    ],
+  },
+  {
+    file: 'assets/document-page.mjs',
+    replacements: [
+      [/locale\.mjs\?v=[^"']+/g, `locale.mjs?v=${version}`],
+      [/stage-video\.mjs\?v=[^"']+/g, `stage-video.mjs?v=${version}`],
     ],
   },
   {

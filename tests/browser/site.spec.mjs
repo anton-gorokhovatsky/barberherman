@@ -1943,9 +1943,53 @@ test('pointer dragging has elastic boundary feedback and settles inside the safe
   expect(Math.abs(settledGalleryBox.height - stableGalleryBox.height)).toBeLessThanOrEqual(2);
 });
 
+test('all window close buttons have the shared hover and keyboard focus', async ({ page }) => {
+  test.skip(page.viewportSize().width <= 900, 'The hover check uses a wide pointer layout.');
+  await openReady(page);
+  const booking = page.locator('.multitool__booking');
+  await booking.hover();
+  await expect(booking).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  const fill = await booking.evaluate(node => getComputedStyle(node).backgroundColor);
+  for (const panel of ['profile', 'practice', 'media', 'partners', 'gallery', 'music']) {
+    await page.locator(`[data-panel="${panel}"]`).click();
+    const close = page.locator(`[data-close-panel="${panel}"]`);
+    await close.hover();
+    await expect(close).toHaveCSS('background-color', fill);
+    await page.keyboard.press('Tab');
+    await close.focus();
+    await expect(close).toHaveCSS('outline-style', 'solid');
+    await close.click();
+    await expect(close).toBeHidden();
+  }
+});
+
+test('a selected section responds to hover and press before closing', async ({ page }) => {
+  test.skip(page.viewportSize().width <= 900, 'The hover check uses a wide pointer layout.');
+  await openReady(page);
+  const section = page.locator('.multitool__sections [data-panel="profile"]');
+  await section.click();
+  await expect(section).toHaveAttribute('aria-pressed', 'true');
+
+  await page.mouse.move(3, 3);
+  const selectedFill = await section.evaluate(node => getComputedStyle(node).backgroundColor);
+  const sectionBounds = await section.boundingBox();
+  // The profile window overlaps the middle of this cell but leaves its minus sign reachable.
+  await section.hover({ position: { x: sectionBounds.width - 24, y: 28 } });
+  await expect(section).not.toHaveCSS('background-color', selectedFill);
+  const hoveredFill = await section.evaluate(node => getComputedStyle(node).backgroundColor);
+  await page.mouse.down();
+  try {
+    await expect(section).not.toHaveCSS('background-color', hoveredFill);
+    await expect(section).not.toHaveCSS('background-color', selectedFill);
+  } finally {
+    await page.mouse.up();
+  }
+  await expect(section).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('privacy page keeps the same accessibility baseline', async ({ page, browserName }) => {
   await openReady(page, '/privacy.html?qa-theme=dark&qa-motion=reduce');
-  await expect(page.locator('h1')).toHaveText('Конфиденциальность');
+  await expect(page.locator('h1')).toHaveText(/^Конфиден\u00adциаль\u00adность$/);
   await focusSkipLink(page, browserName);
   await expectNoSeriousAxeViolations(page);
 });

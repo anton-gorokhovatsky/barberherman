@@ -69,7 +69,14 @@ test('translation and navigation imports share the HTML cache version',async()=>
   const version=index.match(/styles\.css\?v=([^"']+)/)[1];
   const script=await read('script.js');
   const locale=await read('assets/locale.mjs');
+  const documentPage=await read('assets/document-page.mjs');
   assert(script.includes(`assets/locale.mjs?v=${version}`));
   assert(script.includes(`assets/panel-navigation.mjs?v=${version}`));
+  assert(script.includes(`assets/stage-video.mjs?v=${version}`));
   assert(locale.includes(`locales/en.mjs?v=${version}`));
+  assert(documentPage.includes(`./locale.mjs?v=${version}`));
+  assert(documentPage.includes(`./stage-video.mjs?v=${version}`));
+  for (const source of [await read('privacy.html'), await read('404.html')]) {
+    assert(source.includes(`assets/document-page.mjs?v=${version}`));
+  }
 });

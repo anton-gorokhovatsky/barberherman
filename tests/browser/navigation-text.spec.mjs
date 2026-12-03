@@ -126,7 +126,7 @@ test('secondary enquiry rows share action axes, hierarchy and keyboard states', 
         await link.scrollIntoViewIfNeeded();
         await link.focus();
         await expect(link).toBeFocused();
-        await expect(link).not.toHaveCSS('box-shadow', 'none');
+        await expect(link).toHaveCSS('outline-style', 'solid');
         await expect(link.locator('svg use')).toHaveAttribute('href', '#icon-outbound');
         await expect(link).toHaveAttribute('href', 'mailto:info@barberherman.ru');
       }
@@ -189,7 +189,7 @@ test('all contextual actions keep shared rhythm across panels, window heights an
       });
       await forward.focus();
       await expect(forward).toBeFocused();
-      await expect(forward).not.toHaveCSS('box-shadow', 'none');
+      await expect(forward).toHaveCSS('outline-style', 'solid');
       await forward.press('Enter');
       await expect(page).toHaveURL(/#expertise$/);
       const practice = page.locator('#practice-panel');
@@ -267,6 +267,7 @@ test('profile keeps enlarged Russian word fragments readable at a narrow measure
     .replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim();
   expect(await plainText('#profile-title')).toBe('ГерманВинокуров');
   expect(await plainText('#profile-panel .text-block__lead')).toBe('Мужской стилист, барбер и преподаватель. Стрижки, работа с бородой и индивидуальным образом.');
+  expect(await page.locator('#profile-panel .facts dt').last().innerText()).toBe('Россия\nЕвропа\nСША');
   const words = await page.locator('#profile-panel').evaluate((panel) => {
     const words = [];
     for (const block of panel.querySelectorAll('h2, p, dd, dt')) {
@@ -297,6 +298,7 @@ test('profile keeps enlarged Russian word fragments readable at a narrow measure
   });
   expect(words.some(({ word }) => word === 'Герман')).toBe(true);
   expect(words.some(({ word }) => word === 'преподаватель')).toBe(true);
+  expect(words.find(({ word }) => word === 'профессиональных')?.fragments).toEqual(['профессио', 'нальных']);
   for (const { word, fragments } of words) {
     for (const fragment of fragments) {
       const minimum = ['Герман', 'Винокуров', 'преподаватель'].includes(word) ? 3 : 2;

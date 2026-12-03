@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-theme="light">
+<html lang="ru" data-theme="light" data-content-open="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -33,11 +33,6 @@
           : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       }
       document.documentElement.dataset.theme = theme;
-      if (['125', '150', '200'].includes(params.get('qa-text'))) {
-        document.documentElement.dataset.qaText = params.get('qa-text');
-      }
-      if (params.get('qa-contrast') === 'more') document.documentElement.dataset.qaContrast = 'more';
-      if (params.get('qa-safe-area') === 'iphone') document.documentElement.dataset.qaSafeArea = 'iphone';
       document.documentElement.dataset.systemReducedTransparency = String(
         params.get('qa-system-transparency') === 'reduce'
           || matchMedia('(prefers-reduced-transparency: reduce)').matches
@@ -46,25 +41,27 @@
       document.getElementById('theme-color').content = theme === 'dark' ? '#09090b' : '#f7f7f5';
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=20261203-music-spacing">
-  <script type="module" src="/assets/locale.mjs?v=20261203-music-spacing"></script>
+  <link rel="stylesheet" href="styles.css?v=20261203-document-surfaces">
+  <script type="module" src="/assets/document-page.mjs?v=20261203-document-surfaces"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">К основному содержанию</a>
-  <div class="stage" aria-hidden="true"><div class="stage-overlay"></div></div>
-
-  <main class="privacy-site" id="content" tabindex="-1">
+  <main class="site privacy-site">
+    <div class="stage" aria-hidden="true"><div class="stage-overlay"></div></div>
     <article class="privacy-document glass-surface glass-surface--expanded">
       <header class="privacy-document__header">
         <span class="privacy-document__brand" aria-label="Herman and Co"><span class="privacy-document__brand-word">Herman&nbsp;&amp;Co</span></span>
-        <div class="privacy-document__actions">
+        <button class="motion-toggle" type="button" aria-label="Уменьшить движение" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/motion-symbol.svg#motion"/></svg>
+        </button>
+        <nav class="privacy-document__links" aria-label="Навигация по сайту">
           <a class="privacy-document__back" href="index.html">На главную</a>
-          <a class="locale-switch" data-locale-switch="name" href="/en/privacy.html" hreflang="en" lang="en">English</a>
-        </div>
+          <a data-locale-switch="name" href="/en/privacy.html" hreflang="en" lang="en">English</a>
+        </nav>
       </header>
 
-      <div class="privacy-document__body">
-        <h1>Конфиденциальность</h1>
+      <section class="privacy-document__body" id="content" aria-labelledby="document-title" tabindex="0">
+        <h1 id="document-title">Конфиден&shy;циаль&shy;ность</h1>
         <p class="privacy-document__updated">Техническое уведомление · обновлено 19 июля 2026 года</p>
         <p>Это уведомление описывает, какие технические данные использует сайт <span class="privacy-document__host"><strong>barberherman.ru</strong>.</span> Ответственный за сайт&nbsp;— Герман Винокуров; связаться можно по&nbsp;почте <a href="mailto:info@barberherman.ru">info@barberherman.ru</a>.</p>
 
@@ -87,7 +84,7 @@
 
         <h2>Удаление локальных данных</h2>
         <p>Вы можете удалить сохранённые настройки и&nbsp;анонимную сессию средствами браузера, очистив данные сайта barberherman.ru. После следующего посещения необходимые технические данные будут созданы заново.</p>
-      </div>
+      </section>
     </article>
   </main>
 </body>

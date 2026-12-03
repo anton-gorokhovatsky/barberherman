@@ -80,8 +80,8 @@
   ]
 }
 </script>
-  <link rel="stylesheet" href="/styles.css?v=20261203-music-spacing">
-  <script type="module" src="/script.js?v=20261203-music-spacing"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261203-document-surfaces">
+  <script type="module" src="/script.js?v=20261203-document-surfaces"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to main content</a>
@@ -103,8 +103,6 @@
 
   <main class="site">
     <div class="stage" aria-hidden="true">
-      <video class="stage-video stage-video--desktop" data-src="/assets/hero-desktop-v2.mp4?v=20260815-perf1" autoplay muted loop playsinline preload="none" poster="/assets/hero.jpg?v=20261013-poster" aria-hidden="true" tabindex="-1"></video>
-      <video class="stage-video stage-video--mobile" data-src="/assets/hero-mobile.mp4?v=20260815-perf1" autoplay muted loop playsinline preload="none" poster="/assets/hero-mobile.jpg?v=20261013-poster" aria-hidden="true" tabindex="-1"></video>
       <div class="stage-overlay"></div>
     </div>
 
@@ -216,7 +214,7 @@
                 </svg>
               </button>
               <button class="motion-toggle" type="button" aria-label="Reduce motion" aria-pressed="false" title="Reduce motion">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8h5.75M2.5 12h5M4.5 16h4.75"></path><circle cx="16.5" cy="12" r="4.5"></circle><path d="M16.5 9.75V12l1.65 1.2"></path></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/assets/motion-symbol.svg#motion"/></svg>
               </button>
               <button class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false" title="Switch to dark theme">
                 <svg class="theme-toggle__icon theme-toggle__icon--light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.75v2M12 19.25v2M2.75 12h2M19.25 12h2M5.46 5.46l1.42 1.42M17.12 17.12l1.42 1.42M18.54 5.46l-1.42 1.42M6.88 17.12l-1.42 1.42"></path></svg>
@@ -345,9 +343,9 @@
           <p class="text-block__lead">Men’s stylist, barber and educator. Haircuts, beard styling and a look that is your own.</p>
           <p>Founder and creative director of <span lang="en">Barberherman &amp;&nbsp;Co</span>. Based in Moscow, he works with clients, trains professionals and helps salons and barbershops grow.</p>
           <dl class="facts" aria-label="Key facts">
-            <div><dt>Since 2009</dt><dd>working in men’s styling and grooming</dd></div>
+            <div class="facts__since"><dt>Since 2009</dt><dd>working in men’s styling and grooming</dd></div>
             <div><dt>1,000+</dt><dd>beginners and working professionals trained</dd></div>
-            <div><dt>Russia · Europe · USA</dt><dd>locations of training and projects</dd></div>
+            <div><dt>Russia<br>Europe<br>USA</dt><dd>locations of training and projects</dd></div>
           </dl>
           <div class="text-block__continuation">
             <a class="text-block__action text-block__action--secondary" href="#expertise">
